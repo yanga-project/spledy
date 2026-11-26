@@ -44,12 +44,23 @@ html_context: dict[str, Any] = {
 include_patterns = ["index.md", "doc/**"]
 
 report_config = SphinxConfig()
-# The platform pages and the trace model describe the whole product line, so only the product line report has them.
+# A page that uses the variant's configuration is only in the variant report; a page that uses none is only in the
+# product line report. The platform pages, the trace model and the product line architecture use no configuration.
 if report_config.report_data and not report_config.report_data.has_spl_scope:
-    exclude_patterns.extend(["doc/platforms/**", "doc/trace_model.md"])
-# The traceability findings and the variant tests belong to one variant or component, so the product line report leaves them out.
+    exclude_patterns.extend(["doc/platforms/**", "doc/trace_model.md", "doc/product_line_architecture.md"])
+# The traceability findings, the variant tests and the pages switched by the configuration belong to one variant.
 if report_config.report_data and report_config.report_data.has_spl_scope:
-    exclude_patterns.extend(["doc/traceability.md", "doc/variant_tests/**"])
+    exclude_patterns.extend(
+        [
+            "doc/traceability.md",
+            "doc/variant_tests/**",
+            "doc/customer_requirements/**",
+            "doc/features/**",
+            "doc/hazard_analysis/**",
+            "doc/software_requirements/**",
+            "doc/software_architecture/**",
+        ]
+    )
 html_context.update(report_config.html_context)
 include_patterns.extend(report_config.include_patterns)
 

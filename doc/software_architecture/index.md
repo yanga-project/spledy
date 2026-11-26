@@ -11,7 +11,7 @@ All software components communicate only through the RTE (Runtime Environment). 
 elements below realise the software requirements; the detailed design of each component refines
 them.
 
-{% if report_data.has_spl_scope or report_data.features.BLINKING %}
+{% if report_data.features.BLINKING %}
 ```{arch} light_controller
 :id: ARCH_LC
 :realises: SWRS_BLINK-001, SWRS_BLINK-002
@@ -27,7 +27,7 @@ The component that switches the light on and off from the power state.
 ```
 {% endif %}
 
-{% if report_data.has_spl_scope or report_data.features.BLINKING %}
+{% if report_data.features.BLINKING %}
 ```{arch} RteGetMainKnobValue
 :id: ARCH_RTE_MAIN_KNOB
 :realises: SWRS_BLINK-001

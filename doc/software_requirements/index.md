@@ -4,7 +4,7 @@ The requirements on the software of the product line. A functional requirement s
 requirement, a safety requirement satisfies a safety goal. The condition of a feature decides which
 variants have the requirements of a function.
 
-{% if report_data.has_spl_scope or report_data.features.BLINKING %}
+{% if report_data.features.BLINKING %}
 % Gap on purpose: SWRS_BLINK-001 has no variant test, so the Traceability Report page shows a `req-is-tested`
 % finding for it. Do not add a test to remove the finding.
 

@@ -25,11 +25,7 @@
 :maxdepth: 2
 :caption: Contents
 
-/doc/customer_requirements/index
-/doc/features/index
-/doc/hazard_analysis/index
-/doc/software_requirements/index
-/doc/software_architecture/index
+/doc/product_line_architecture
 /doc/trace_model
 /doc/platforms/index
 ```

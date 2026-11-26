@@ -3,7 +3,7 @@
 The hazards the functions of the product line can bring, each with the function (software
 requirement) it arises from and the safety goal that mitigates it.
 
-{% if report_data.has_spl_scope or report_data.features.BLINKING %}
+{% if report_data.features.BLINKING %}
 ```{hazard} Flashing light triggers a photosensitive seizure
 :id: HAZ_BLINK-001
 :arises_from: SWRS_BLINK-001

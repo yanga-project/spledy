@@ -5,7 +5,7 @@ requirements: it holds a feature only where customers differ, so that a function
 off or set per variant. A feature has no trace links; each need names its definition in the feature
 model (`KConfig`).
 
-{% if report_data.has_spl_scope or report_data.features.BLINKING %}
+{% if report_data.features.BLINKING %}
 ```{feature} Blinking
 :id: FEAT_BLINKING
 

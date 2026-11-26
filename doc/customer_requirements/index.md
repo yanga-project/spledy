@@ -4,7 +4,7 @@ What each customer of the product line asks for, one need per requirement. The s
 link to the customer requirements they satisfy.
 
 {# A customer requirement belongs to the customer of a variant, so the variant decides, not a feature. #}
-{% if report_data.has_spl_scope or report_data.variant_name == "Disco" %}
+{% if report_data.variant_name == "Disco" %}
 ## Customer A: Disco Light
 
 ```{custreq} Blinking light

@@ -121,17 +121,33 @@ def test_variant_without_blinking_has_none_of_the_blinking_needs(overview_file: 
     assert [need for need in BLINKING_ONLY if need in ids] == []
 
 
-def test_product_line_documentation_has_the_chain_and_the_arc42_section(overview_file: Path) -> None:
+# The pages that use the variant's configuration, and the prefixes of the needs on them.
+CONFIGURED_PAGES = ["customer_requirements", "features", "hazard_analysis", "software_requirements", "software_architecture"]
+CONFIGURED_NEED = re.compile(r'\bid="((?:CR|FEAT|HAZ|SG|SWRS|ARCH)_[^"]+)"')
+
+
+def test_product_line_documentation_has_only_the_pages_without_configuration(overview_file: Path) -> None:
     # Arrange
     doc = overview_file.parent / "spl/reports/doc"
 
     # Act
-    requirements = (doc / "customer_requirements/index.html").read_text(encoding="utf-8")
-    architecture = (doc / "software_architecture/index.html").read_text(encoding="utf-8")
+    ids = {need_id for page in doc.parent.rglob("*.html") for need_id in CONFIGURED_NEED.findall(page.read_text(encoding="utf-8"))}
+    architecture = (doc / "product_line_architecture.html").read_text(encoding="utf-8")
 
     # Assert
-    requirement_ids = re.findall(r'\bid="(CR_[^"]+)"', requirements)
-    assert requirement_ids and len(requirement_ids) == len(set(requirement_ids)), requirement_ids
-    assert re.search(r"<h2\b[^>]*>5 Building Block View<", architecture), "No arc42 section 5 on the architecture page"
-    assert 'id="ARCH_LC"' in architecture
-    assert not (doc / "variant_tests").exists(), "The product line documentation has the variant tests"
+    assert ids == set(), ids
+    assert [page for page in CONFIGURED_PAGES + ["variant_tests"] if (doc / page).exists()] == []
+    assert re.search(r"<h2\b[^>]*>4 Solution Strategy<", architecture), "No arc42 section 4 in the product line documentation"
+
+
+def test_no_page_asks_for_the_scope() -> None:
+    # Arrange
+    project_dir = Path(__file__).parent.parent
+
+    # Act
+    pages = [page for page in (project_dir / "doc").rglob("*.md") if "has_spl_scope" in page.read_text(encoding="utf-8")]
+    front_page_conditions = (project_dir / "index.md").read_text(encoding="utf-8").count("has_spl_scope")
+
+    # Assert
+    assert pages == [], "A page switches on the scope; split it by file in conf.py instead"
+    assert front_page_conditions == 1, "index.md asks for the scope other than for its front page"
