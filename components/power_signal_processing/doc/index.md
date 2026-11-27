@@ -19,6 +19,7 @@ void powerSignalProcessing(void)
 
 ```{spec} Read power key press
 :id: SWDD_PSP-001
+:refines: ARCH_RTE_POWER_KEY
 :integrity: QM
 
 The function must check for the press of the power key.
@@ -26,6 +27,7 @@ The function must check for the press of the power key.
 
 ```{spec} Set power state to ON
 :id: SWDD_PSP-002
+:refines: ARCH_PSP
 :integrity: B
 
 If the retrieved power state is POWER_STATE_OFF, the function shall set the power state to POWER_STATE_ON.
@@ -33,6 +35,7 @@ If the retrieved power state is POWER_STATE_OFF, the function shall set the powe
 
 ```{spec} Set power state to OFF
 :id: SWDD_PSP-003
+:refines: ARCH_PSP
 :integrity: C
 
 If the retrieved power state is not POWER_STATE_OFF, the function shall set the power state to POWER_STATE_OFF.

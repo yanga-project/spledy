@@ -16,7 +16,7 @@ variants:
     - test_disco_variant.py
   platforms:
     test:
-      components: [test_integrations_spled]
+      components: [test_integrations_spled, test_integrations_power, test_integrations_light]
     arduino_uno_r3:
       components: [arduino_button, arduino_led]
     tc375:

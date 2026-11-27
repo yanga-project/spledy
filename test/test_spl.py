@@ -4,6 +4,7 @@ Builds a set of variants that works on every OS, then the SPL overview from them
 Run it with `pytest test/test_spl.py`, then open `.yanga/build/index.html`.
 """
 
+import json
 import re
 import subprocess  # nosec
 import sys
@@ -104,8 +105,8 @@ def test_overview_shows_the_product_line_documentation_above_the_variants(overvi
     assert heading.start() < html.index('<article class="card"'), "Product line documentation is not above the variant cards"
 
 
-# The needs that only a blinking variant has: the blinking chain without the light_controller component element.
-BLINKING_ONLY = ["CR_DISCO-001", "FEAT_BLINKING", "HAZ_BLINK-001", "SG_BLINK-001", "SWRS_BLINK-001", "SWRS_BLINK-002", "ARCH_RTE_MAIN_KNOB", "SWDD_LC-101", "SWDD_LC-104", "VT_DISCO-001"]
+# The needs that only a blinking variant has: the blinking chain without the elements other functions use too.
+BLINKING_ONLY = ["CR_DISCO-001", "FEAT_BLINKING", "HAZ_BLINK-001", "SG_BLINK-001", "SWRS_BLINK-001", "SWRS_BLINK-002", "SWDD_LC-101", "SWDD_LC-104", "VT_DISCO-001"]
 
 
 @pytest.mark.parametrize("variant", ["Sleep", "Spa"])
@@ -151,3 +152,86 @@ def test_no_page_asks_for_the_scope() -> None:
     # Assert
     assert pages == [], "A page switches on the scope; split it by file in conf.py instead"
     assert front_page_conditions == 1, "index.md asks for the scope other than for its front page"
+
+
+def need_ids(overview_file: Path, variant: str, platform: str = "test") -> set[str]:
+    pages = (overview_file.parent / "variants" / variant / platform / "reports").rglob("*.html")
+    return {need_id for page in pages for need_id in re.findall(r'\bid="([^"]+)"', page.read_text(encoding="utf-8"))}
+
+
+# One need of every level of a function's chain, per variant: what the report has, and what it must not have.
+POWER = ["SWRS_POWER-001", "SWRS_POWER-002", "ARCH_PB", "ARCH_PSP", "ARCH_RTE_POWER_KEY", "ARCH_RTE_POWER_STATE", "SWDD_PB-101", "SWDD_PSP-002", "IT_POWER-001", "IT_LIGHT-001"]
+MANUAL_BRIGHTNESS = ["CR_SLEEP-002", "FEAT_BRIGHTNESS_MANUAL", "SWRS_BRIGHT-001", "ARCH_BC", "ARCH_RTE_BRIGHTNESS", "SWDD_BC-101", "IT_BRIGHT-001", "VT_SLEEP-003"]
+AUTOMATIC_BRIGHTNESS = ["CR_SPA-002", "FEAT_BRIGHTNESS_AUTOMATIC", "FEAT_BRIGHTNESS_PERIOD", "SWRS_BRIGHT-002", "ARCH_BC", "SWDD_BC-102", "IT_BRIGHT-002", "VT_SPA-003"]
+COLOUR = ["FEAT_COLOR", "SWRS_COLOR-001", "ARCH_RTE_LIGHT_VALUE", "SWDD_LC-103"]
+SECOND_COLOUR = ["FEAT_COLOR_1", "SWRS_COLOR-002", "ARCH_RTE_BRIGHTNESS_COUNTER", "IT_COLOR-001"]
+
+
+@pytest.mark.parametrize(
+    ("variant", "has", "has_not"),
+    [
+        ("Disco", POWER + COLOUR + ["CR_DISCO-002", "CR_DISCO-003", "VT_DISCO-002", "VT_DISCO-003"], MANUAL_BRIGHTNESS + AUTOMATIC_BRIGHTNESS + SECOND_COLOUR),
+        ("Sleep", POWER + COLOUR + MANUAL_BRIGHTNESS + ["CR_SLEEP-001", "CR_SLEEP-003", "VT_SLEEP-001", "VT_SLEEP-004"], sorted(set(AUTOMATIC_BRIGHTNESS) - {"ARCH_BC"}) + SECOND_COLOUR),
+        ("Spa", POWER + COLOUR + AUTOMATIC_BRIGHTNESS + SECOND_COLOUR + ["CR_SPA-001", "CR_SPA-003", "VT_SPA-001", "VT_SPA-004"], sorted(set(MANUAL_BRIGHTNESS) - {"ARCH_BC", "ARCH_RTE_BRIGHTNESS"})),
+    ],
+)
+def test_variant_report_has_the_chains_of_its_functions_only(overview_file: Path, variant: str, has: list[str], has_not: list[str]) -> None:
+    # Act
+    ids = need_ids(overview_file, variant)
+
+    # Assert
+    assert [need for need in has if need not in ids] == []
+    assert [need for need in has_not if need in ids] == []
+
+
+@pytest.mark.parametrize("variant", ["Disco", "Sleep", "Spa"])
+def test_variant_has_every_interface_tested_and_every_spec_refining_an_element(overview_file: Path, variant: str) -> None:
+    # Arrange
+    findings_file = overview_file.parent / "variants" / variant / "test/reports/schema_violations.json"
+
+    # Act
+    findings = json.loads(findings_file.read_text(encoding="utf-8"))["validation_warnings"]
+    rules = {(need, re.sub(r"\[\d+\]$", "", warning["details"]["schema_path"].split(" > ")[0])) for need, warnings in findings.items() for warning in warnings}
+
+    # Assert
+    assert [finding for finding in sorted(rules) if finding[1] in {"itest-traces-to-arch", "interface-is-tested", "test-results-required", "spec-refines-arch"}] == []
+
+
+@pytest.mark.parametrize(
+    ("variant", "platform", "expected"),
+    [
+        ("Spa", "pc_gui", "the variant as a shared library"),
+        ("Disco", "test", "no product binary"),
+        ("Disco", "zephyr_esp32h2", "variants/Disco/zephyr_esp32h2.txt"),
+    ],
+)
+def test_variant_report_has_the_deployment_view_of_its_platform_only(overview_file: Path, variant: str, platform: str, expected: str) -> None:
+    # Arrange
+    # A platform with build types has the report one folder deeper.
+    page = next((overview_file.parent / "variants" / variant / platform).rglob("reports/doc/software_architecture/index.html"))
+
+    # Act
+    html = page.read_text(encoding="utf-8")
+    section = html[html.rindex("7 Deployment View") :]
+    other_platforms = {"test", "pc_terminal", "pc_gui", "arduino_uno_r3", "tc375", "zephyr_sim", "zephyr_esp32h2", "zephyr_esp32h2_waveshare"} - {platform}
+
+    # Assert
+    assert expected in section
+    assert f'<span class="pre">{platform}</span>' in section
+    assert [other for other in other_platforms if f'<span class="pre">{other}</span>' in section] == []
+
+
+@pytest.mark.parametrize(("variant", "has_brightness_controller"), [("Disco", False), ("Sleep", True), ("Spa", True)])
+def test_runtime_view_shows_the_task_cycle_of_the_variant(overview_file: Path, variant: str, has_brightness_controller: bool) -> None:
+    # Arrange
+    page = overview_file.parent / "variants" / variant / "test/reports/doc/software_architecture/index.html"
+
+    # Act
+    html = page.read_text(encoding="utf-8")
+    # The headings are also in the sidebar; the section itself is their last occurrence.
+    section = html[html.rindex("6 Runtime View") : html.rindex("7 Deployment View")]
+
+    # Assert
+    assert "sequenceDiagram" in section
+    assert ("brightnessController()" in section) == has_brightness_controller
+

@@ -41,3 +41,23 @@ def test_blinking_flashes_at_most_three_times_per_second() -> None:
 
     assert 0 < changes <= 6
     assert lib.mocks.unexpected_calls == []
+
+
+def test_a_short_press_does_not_switch_the_light_on() -> None:
+    lib = Disco_binding.load()
+    lib.powerButtonInit()
+    lib.RteSetPowerState(PowerState.POWER_STATE_OFF)
+    lib.mocks.ledInterface = Mock()
+    lib.mocks.ButtonInterfaceIsButtonPressed = Mock(return_value=False)
+    lib.spled()
+
+    # One task cycle less than POWER_BUTTON_PRESS_DEBOUNCE, from components/power_button/src/power_button.h.
+    lib.mocks.ButtonInterfaceIsButtonPressed = Mock(return_value=True)
+    for _ in range(9):
+        lib.spled()
+
+    assert lib.RteGetPowerState() == PowerState.POWER_STATE_OFF
+    light_value = RGBColor()
+    lib.RteGetLightValue(ctypes.byref(light_value))
+    assert (light_value.red, light_value.green, light_value.blue) == (0, 0, 0)
+    assert lib.mocks.unexpected_calls == []

@@ -17,6 +17,11 @@ feature.
 A detailed design spec refines the architecture element of its component. When a software requirement
 lies entirely inside one component, the spec also realises it directly.
 
+There are three test levels. A unit test spec tests a detailed design spec inside one component. An
+integration test spec tests an interface, an architecture element between components, with the
+components on both sides of it built together. A variant test spec tests a software requirement on the
+whole variant.
+
 ```{mermaid}
 %%{init: {"theme": "default"}}%%
 flowchart BT
@@ -29,6 +34,7 @@ flowchart BT
     HAZ["Hazard"]
     SG["Safety goal"]
     SR["Safety requirement<br/>(a software requirement)"]
+    IT["Integration test spec"]
     VT["Variant test spec"]
     UT["Unit test spec"]
     RES["Test result"]
@@ -48,8 +54,10 @@ flowchart BT
     ARCH -->|realises| SR
     VAR -->|selects| FEAT
     VT -->|tests| SWR
+    IT -->|tests| ARCH
     UT -->|tests| DD
     VT -->|results| RES
+    IT -->|results| RES
     UT -->|results| RES
 
     classDef safety fill:#FAECE7,stroke:#993C1D,color:#712B13

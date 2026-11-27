@@ -24,4 +24,7 @@ The limit is the one of WCAG 2.2, success criterion 2.3.1 "Three Flashes or Belo
 content on a screen; applying it to a lamp is our own choice. We use the flash count only, without
 the area threshold the guideline also allows, which is the stricter reading.
 ```
+{% else %}
+The analysis of the functions of this variant found no hazard: the light does not flash, and its
+brightness changes slowly or only when the user turns the knob.
 {% endif %}

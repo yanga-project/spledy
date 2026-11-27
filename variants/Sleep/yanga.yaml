@@ -8,3 +8,10 @@ variants:
   - light_application
   feature_selection:
     file: variants/Sleep/config.txt
+  testing:
+  - framework: pytest
+    sources:
+    - test_sleep_variant.py
+  platforms:
+    test:
+      components: [test_integrations_power, test_integrations_light, test_integrations_brightness_manual]

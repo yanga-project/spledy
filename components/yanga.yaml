@@ -169,6 +169,72 @@ components:
   # the productive code from other components.
   docs:
     exclude_productive_code: true
+- name: test_integrations_power
+  description: The power button up to the power state
+  integrates:
+  - power_button
+  - power_signal_processing
+  - rte
+  testing:
+  - framework: pytest
+    sources:
+    - power_signal_processing/test/test_power_integration.py
+  required_components:
+  - rte
+  - power_button
+  - power_signal_processing
+  docs:
+    exclude_productive_code: true
+- name: test_integrations_light
+  description: The power state up to the light value
+  integrates:
+  - power_signal_processing
+  - light_controller
+  - rte
+  testing:
+  - framework: pytest
+    sources:
+    - light_controller/test/test_light_integration.py
+  required_components:
+  - rte
+  - power_signal_processing
+  - light_controller
+  docs:
+    exclude_productive_code: true
+- name: test_integrations_brightness_manual
+  description: The main knob up to the brightness of the light, for a variant with manual brightness adjustment
+  integrates:
+  - main_control_knob
+  - brightness_controller
+  - light_controller
+  - rte
+  testing:
+  - framework: pytest
+    sources:
+    - brightness_controller/test/test_brightness_manual_integration.py
+  required_components:
+  - rte
+  - main_control_knob
+  - brightness_controller
+  - light_controller
+  docs:
+    exclude_productive_code: true
+- name: test_integrations_brightness_automatic
+  description: The brightness cycle up to the brightness and colour of the light, for a variant with automatic brightness adjustment
+  integrates:
+  - brightness_controller
+  - light_controller
+  - rte
+  testing:
+  - framework: pytest
+    sources:
+    - brightness_controller/test/test_brightness_automatic_integration.py
+  required_components:
+  - rte
+  - brightness_controller
+  - light_controller
+  docs:
+    exclude_productive_code: true
 - name: brightness_controller
   path: components/brightness_controller
   docs_sources:

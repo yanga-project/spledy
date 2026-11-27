@@ -51,6 +51,8 @@ CHAIN_RULES = {
     "arch-realises-req",
     "vtest-traces-to-req",
     "req-is-tested",
+    "itest-traces-to-arch",
+    "interface-is-tested",
 }
 GAPS_ON_PURPOSE = {("SWRS_BLINK-001", "req-is-tested")}
 # The tokens that give a sphinx page its section nesting: a section opens, a section closes, a heading names it.

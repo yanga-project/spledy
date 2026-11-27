@@ -20,6 +20,8 @@ trace model of the product line documentation (`doc/trace_model.md`):
 - `spec-realises-only-req` (violation): a spec that realises something realises only software requirements.
 - `vtest-traces-to-req` (violation): a variant test spec tests at least one software requirement, and only software requirements.
 - `req-is-tested` (warning): a software requirement is tested by at least one variant test spec.
+- `itest-traces-to-arch` (violation): an integration test spec tests at least one architecture element, and only architecture elements.
+- `interface-is-tested` (warning): an architecture element tagged `interface` is tested by at least one integration test spec.
 
 Each report is its own Sphinx build, so a page shows the findings of exactly that variant or component.
 A spec that is tested only behind a feature the variant does not select shows up in that variant's

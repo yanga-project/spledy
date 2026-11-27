@@ -11,7 +11,13 @@ variants:
   - brightness_controller
   feature_selection:
     file: variants/Spa/config.txt
+  testing:
+  - framework: pytest
+    sources:
+    - test_spa_variant.py
   platforms:
+    test:
+      components: [test_integrations_power, test_integrations_light, test_integrations_brightness_automatic]
     arduino_uno_r3:
       components: [arduino_button, arduino_led]
     tc375:

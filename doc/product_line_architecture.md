@@ -5,6 +5,22 @@ same for every variant; the sections that depend on a variant's configuration ar
 
 ## 4 Solution Strategy
 
+```{mermaid}
+flowchart LR
+    FM["Feature model<br/>KConfig"]
+    VAR["Variant<br/>selects features and components"]
+    POOL["Component pool<br/>components/yanga.yaml"]
+    RTE["RTE<br/>the only way components talk"]
+    PLAT["Platform<br/>scheduler and adapters"]
+    PRODUCT["Product<br/>one variant on one platform"]
+
+    FM -->|selection| VAR
+    POOL -->|components| VAR
+    VAR --> PRODUCT
+    PLAT --> PRODUCT
+    POOL -.->|communicate through| RTE
+```
+
 **One feature model.** The product line's variability is the feature model in [`KConfig`](source:KConfig).
 Each variant selects its features in `variants/<Name>/config.txt`; the build turns the selection into a
 header, and the code, the pages and the tests switch on it.

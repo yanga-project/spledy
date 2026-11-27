@@ -162,6 +162,7 @@ needs_types = [
         style="node",
     ),
     dict(directive="test", title="Test Case", prefix="T_", color="#DCB239", style="node"),
+    dict(directive="itest", title="Integration Test Spec", prefix="IT_", color="#E8D174", style="node"),
     dict(directive="vtest", title="Variant Test Spec", prefix="VT_", color="#F5E6A3", style="node"),
 ]
 
@@ -182,7 +183,8 @@ needs_links = {
     "refines": {"incoming": "is refined by", "outgoing": "refines"},
     # An implementation to the detailed design spec it implements.
     "implements": {"incoming": "is implemented by", "outgoing": "implements"},
-    # A unit test spec to a detailed design spec; a variant test spec to a software requirement.
+    # A unit test spec to a detailed design spec; an integration test spec to an architecture element; a variant
+    # test spec to a software requirement.
     "tests": {"incoming": "is tested by", "outgoing": "tests"},
     # A test spec to its test results.
     # A test spec titled `Suite.Case` (clanguru's `{{ gtest.test }}`) links every gtest result of that test.
@@ -210,6 +212,7 @@ HAZARD = {"local": {"properties": {"type": {"const": "hazard"}}}}
 CUSTREQ_OR_SAFETYGOAL = {"local": {"properties": {"type": {"enum": ["custreq", "safetygoal"]}}}}
 REQ = {"local": {"properties": {"type": {"const": "req"}}}}
 ARCH = {"local": {"properties": {"type": {"const": "arch"}}}}
+ITEST = {"local": {"properties": {"type": {"const": "itest"}}}}
 VTEST = {"local": {"properties": {"type": {"const": "vtest"}}}}
 
 
@@ -228,7 +231,7 @@ needs_schema_definitions = {
         {
             # A typo in the title or a test that did not run leaves a test spec without a result.
             "id": "test-results-required",
-            "select": {"properties": {"type": {"enum": ["test", "vtest"]}}},
+            "select": {"properties": {"type": {"enum": ["test", "itest", "vtest"]}}},
             "validate": {"local": {"properties": {"results": {"minItems": 1}}, "required": ["results"]}},
         },
         {
@@ -264,6 +267,14 @@ needs_schema_definitions = {
             "id": "spec-realises-only-req",
             "select": {"properties": {"type": {"const": "spec"}}},
             "validate": {"network": {"realises": {"items": REQ}}},
+        },
+        traces_up("itest-traces-to-arch", "itest", "tests", ARCH),
+        {
+            # An interface is an architecture element tagged `interface`; components are covered by their unit tests.
+            "id": "interface-is-tested",
+            "severity": "warning",
+            "select": {"properties": {"type": {"const": "arch"}, "tags": {"contains": {"const": "interface"}}}},
+            "validate": {"network_back": {"tests": {"contains": ITEST, "minContains": 1}}},
         },
         traces_up("vtest-traces-to-req", "vtest", "tests", REQ),
         {

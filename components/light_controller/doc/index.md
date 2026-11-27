@@ -13,6 +13,7 @@ The Light Controller is responsible for managing the behavior of the LED based o
 
 ```{spec} State Management
 :id: SWDD_LC-100
+:refines: ARCH_LC
 
 The light can be in one of two states: ON or OFF. The state transitions are triggered by changes in the system's power state.
 ```
@@ -37,12 +38,14 @@ by `CONFIG_OS_TASK_PERIOD`, rounded up.
 
 ```{spec} Color Management
 :id: SWDD_LC-102
+:refines: ARCH_LC
 
 The color of the light is specified as an RGB value.
 ```
 
 ```{spec} Configurable Color
 :id: SWDD_LC-103
+:refines: ARCH_LC
 
 The color of the light shall be fixed but configurable.
 *Note:* The color is configurable in the sense that it is specified as a configuration parameter. The color is not configurable at runtime.
@@ -52,18 +55,21 @@ The color of the light shall be fixed but configurable.
 
 ```{spec} Runnable
 :id: SWDD_LC-200
+:refines: ARCH_LC
 
 The Light Controller is be called by its runnable `lightController()`.
 ```
 
 ```{spec} Power State Input
 :id: SWDD_LC-201
+:refines: ARCH_RTE_POWER_STATE
 
 The Light Controller uses the RTE interface `RteGetPowerState()` to get the current power state.
 ```
 
 ```{spec} Light Color Output
 :id: SWDD_LC-202
+:refines: ARCH_RTE_LIGHT_VALUE
 
 The Light Controller uses the RTE interface `RteSetLightValue()` to set the light color.
 ```
@@ -77,9 +83,11 @@ The Light Controller uses the RTE interface `RteGetMainKnobValue()` to get the m
 ```
 {% endif %}
 
-{% if config.BRIGHTNESS_ADJUSTMENT %}
+{% if report_data.features.BRIGHTNESS_ADJUSTMENT_ENABLED %}
 ```{spec} Brightness Adjustment
 :id: SWDD_LC-204
+:refines: ARCH_RTE_BRIGHTNESS
+
 The Light Controller uses the RTE interface `RteGetBrightnessValue()` to get the required brightness value for the light.
 ```
 {% endif %}
@@ -88,6 +96,7 @@ The Light Controller uses the RTE interface `RteGetBrightnessValue()` to get the
 
 ```{spec} State Machine
 :id: SWDD_LC-300
+:refines: ARCH_LC
 
 The Light Controller is implemented as a state machine. The state machine is shown below.
 ```
