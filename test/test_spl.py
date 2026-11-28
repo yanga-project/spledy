@@ -55,7 +55,7 @@ def test_overview_links_every_build(overview_file: Path) -> None:
 
     # Act
     relative_links = [href for href in re.findall(r'href="([^"]+)"', html) if "://" not in href]
-    variant_links = [link for link in relative_links if link.startswith("variants/")]
+    variant_links = [link for link in relative_links if link.startswith("variants/") and "/aggregated/" not in link]
 
     # Assert
     assert [link for link in relative_links if not (overview_file.parent / link).is_file()] == []
@@ -63,6 +63,80 @@ def test_overview_links_every_build(overview_file: Path) -> None:
     for variant, platform in BUILDS:
         assert any(link.startswith(f"variants/{variant}/{platform}/") for link in variant_links), f"No link for {variant} on {platform}"
     assert 'class="commit-mismatch"' not in html, "Every build in this run must come from the current commit"
+
+
+AGGREGATED = ["Disco", "Sleep", "Spa"]
+
+
+@pytest.mark.parametrize("variant", AGGREGATED)
+def test_every_variant_has_an_aggregated_report(overview_file: Path, variant: str) -> None:
+    # Arrange
+    reports = overview_file.parent / "variants" / variant / "aggregated/reports"
+
+    # Act
+    front_page = reports / "doc/aggregated/index.html"
+
+    # Assert
+    assert front_page.is_file(), f"No aggregated front page for {variant}"
+    html = front_page.read_text(encoding="utf-8")
+    assert f"<h1>{variant} aggregated traceability report" in html
+    assert re.findall(r"<h2>([^<]+)<", html) == ["Totals", "Findings", "Trace graph"]
+    # The header cells of the totals table, the count per rule and the findings table with its Platforms column.
+    assert re.findall(r"<th[^>]*><p>([^<]+)</p></th>", html) == [
+        *("Type", "Total", "Traced", "Missing"),
+        *("Rule", "Findings"),
+        *("Trace item", "Type", "Platforms", "Rule", "Severity", "Message"),
+    ]
+    assert 'href="../../trace_graph.html"' in html, f"Aggregated front page of {variant} does not link the trace graph"
+    graph_page = (reports / "trace_graph.html").read_text(encoding="utf-8")
+    assert 'class="trace-graph-data"' in graph_page, f"The trace graph page of {variant} has no graph data"
+    assert 'href="doc/aggregated/index.html"' in graph_page, f"The trace graph page of {variant} does not link back to the front page"
+    for asset in re.findall(r'(?:src|href)="(_static/[^"]+)"', graph_page):
+        assert (reports / asset).is_file(), f"The trace graph page of {variant} loads {asset}, which is not in the report"
+    # Each element the graph script looks up by its ID must be exactly one element of the page.
+    script = (reports / "_static/trace_graph.js").read_text(encoding="utf-8")
+    for element_id in set(re.findall(r'\bel\("([\w-]+)"\)', script)):
+        assert len(re.findall(rf'id="{element_id}"', graph_page)) == 1, f"{element_id!r} is not one element of the graph page of {variant}"
+
+
+@pytest.mark.parametrize("variant", AGGREGATED)
+def test_overview_links_every_aggregated_report(overview_file: Path, variant: str) -> None:
+    # Arrange
+    link = f"variants/{variant}/aggregated/reports/doc/aggregated/index.html"
+    html = overview_file.read_text(encoding="utf-8")
+
+    # Act
+    entries = json.loads((overview_file.parent / "spl/publish_manifest.json").read_text(encoding="utf-8"))["entries"]
+    card = html[html.index(f"<h2>{variant}</h2>") :].split("</article>")[0]
+
+    # Assert
+    assert f'href="{link}"' in card, f"The {variant} card does not link its aggregated report"
+    assert card.index(f'href="{link}"') < card.index("Builds"), f"The aggregated report is not above the builds of {variant}"
+    assert link in [entry["link"] for entry in entries]
+
+
+# Tested on the test platform (a test case links it), but not in the pc_terminal build, which has no test cases.
+# On its own the pc_terminal report flags it; the aggregated report must not.
+DISCO_SPEC_TESTED_ON_TEST = "SWDD_LC-100"
+
+
+def test_disco_spec_tested_on_test_is_not_missing_in_the_aggregated_report(overview_file: Path) -> None:
+    # Arrange
+    variant_dir = overview_file.parent / "variants/Disco"
+
+    def spec_is_tested_findings(findings_file: Path) -> list[str]:
+        findings = json.loads(findings_file.read_text(encoding="utf-8"))["validation_warnings"]
+        return [need for need, warnings in findings.items() if any("spec-is-tested" in warning["details"]["schema_path"] for warning in warnings)]
+
+    # Act
+    pc_terminal = spec_is_tested_findings(next(variant_dir.glob("pc_terminal/**/reports/schema_violations.json")))
+    test = spec_is_tested_findings(variant_dir / "test/reports/schema_violations.json")
+    aggregated = spec_is_tested_findings(variant_dir / "aggregated/reports/schema_violations.json")
+
+    # Assert
+    assert DISCO_SPEC_TESTED_ON_TEST in pc_terminal
+    assert DISCO_SPEC_TESTED_ON_TEST not in test
+    assert DISCO_SPEC_TESTED_ON_TEST not in aggregated
 
 
 def test_overview_links_the_commit_and_the_footer_to_the_repository(overview_file: Path, repository_url: str, head_commit: str) -> None:
@@ -103,6 +177,7 @@ def test_overview_shows_the_product_line_documentation_above_the_variants(overvi
     # Assert
     assert heading, "The overview has no Product line documentation section"
     assert heading.start() < html.index('<article class="card"'), "Product line documentation is not above the variant cards"
+    assert len(re.findall(r'<li><a class="report"', html)) == 1, "The product line documentation is not a list of the SPL documentation alone"
 
 
 # The needs that only a blinking variant has: the blinking chain without the elements other functions use too.
@@ -235,3 +310,28 @@ def test_runtime_view_shows_the_task_cycle_of_the_variant(overview_file: Path, v
     assert "sequenceDiagram" in section
     assert ("brightnessController()" in section) == has_brightness_controller
 
+
+
+@pytest.mark.parametrize(("variant", "platform"), BUILDS)
+def test_every_build_writes_needs_json(overview_file: Path, variant: str, platform: str) -> None:
+    # Arrange
+    # A platform with build types has the report one folder deeper.
+    needs_file = next((overview_file.parent / "variants" / variant / platform).rglob("reports/needs.json"), None)
+
+    # Act
+    data = json.loads(needs_file.read_text(encoding="utf-8")) if needs_file else {}
+
+    # Assert
+    assert needs_file, f"No needs.json for {variant} on {platform}"
+    assert data["versions"][data["current_version"]]["needs"], f"needs.json of {variant} on {platform} has no needs"
+
+
+def test_how_to_describes_the_aggregated_report_and_the_trace_graph(overview_file: Path) -> None:
+    # Arrange
+    page = overview_file.parent / "spl/reports/doc/how-to/check-traceability.html"
+
+    # Act
+    html = page.read_text(encoding="utf-8")
+
+    # Assert
+    assert [word for word in ("aggregated", "trace item", "Hide everything else") if word not in html] == []

@@ -400,6 +400,32 @@ class Test_Disco:
         # Assert
         assert sections == ["All components", "All containers", "Variant", "Overall", "Traceability"]
 
+    def test_platform_variant_report_links_its_trace_graph(self, test_platform_build_dir: Path):
+        # Arrange
+        reports = test_platform_build_dir / "reports"
+
+        # Act
+        page = (reports / "doc/traceability.html").read_text(encoding="utf-8")
+
+        # Assert
+        assert re.search(r"<h2\b[^>]*>Trace graph<", page), "The Traceability Report page has no Trace graph section"
+        assert 'href="../trace_graph.html"' in page
+        assert 'class="trace-graph-data"' in (reports / "trace_graph.html").read_text(encoding="utf-8")
+
+    def test_platform_component_report_links_its_trace_graph(self, test_platform_build_dir: Path):
+        # Arrange
+        reports = test_platform_build_dir / "light_controller/reports"
+
+        # Act
+        page = (reports / "doc/traceability.html").read_text(encoding="utf-8")
+        graph_page = (reports / "trace_graph.html").read_text(encoding="utf-8")
+
+        # Assert
+        assert 'href="../trace_graph.html#start=light_controller"' in page
+        # The graph opens on the architecture element whose title is the component's name.
+        elements = json.loads(re.search(r'class="trace-graph-data">(.*?)</script>', graph_page, re.DOTALL).group(1))["elements"]
+        assert [e["data"]["id"] for e in elements if e["data"].get("type") == "arch" and e["data"]["title"] == "light_controller"] == ["ARCH_LC"]
+
     @pytest.mark.parametrize("report", ["reports", "light_controller/reports"])
     def test_platform_traceability_page_lists_the_findings_per_rule(self, test_platform_build_dir: Path, report: str):
         # Arrange

@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from docutils import nodes
+from docutils.parsers.rst import directives
 from sphinx.application import Sphinx
 from sphinx.util.docutils import SphinxDirective
 
@@ -22,7 +23,8 @@ from sphinx_needs.api import get_needs_view
 
 FINDINGS_FILE = "schema_violations.json"
 SEVERITY_ORDER = ("violation", "warning", "info")
-NO_FINDINGS = "No findings: every need of this report satisfies the traceability rules."
+NO_FINDINGS = "No findings: every trace item of this report satisfies the traceability rules."
+NOT_CHECKED = f"The traceability rules were not checked: this build has no {FINDINGS_FILE}."
 
 
 @dataclass(frozen=True)
@@ -56,35 +58,64 @@ def read_findings(report: dict[str, Any]) -> list[Finding]:
     return sorted(findings, key=lambda f: (SEVERITY_ORDER.index(f.severity) if f.severity in SEVERITY_ORDER else len(SEVERITY_ORDER), f.rule, f.need))
 
 
-def _table(header: list[str], rows: list[list[nodes.Node]]) -> nodes.table:
+def _table(header: list[str], rows: list[list[nodes.Node]], caption: str = "") -> nodes.table:
     group = nodes.tgroup(cols=len(header))
     group += [nodes.colspec(colwidth=1) for _ in header]
     group += nodes.thead("", nodes.row("", *[nodes.entry("", nodes.paragraph(text=title)) for title in header]))
     group += nodes.tbody("", *[nodes.row("", *[nodes.entry("", cell) for cell in row]) for row in rows])
-    return nodes.table("", group)
+    return nodes.table("", *([nodes.title(text=caption)] if caption else []), group)
 
 
-def render(findings: list[Finding], need_link: Callable[[str], nodes.Node], need_type: Callable[[str], str]) -> list[nodes.Node]:
-    """The count per rule and the table of findings, or the "no findings" line."""
+def render(
+    findings: list[Finding] | None,
+    need_link: Callable[[str], nodes.Node],
+    need_type: Callable[[str], str],
+    need_platforms: Callable[[str], str] | None = None,
+) -> list[nodes.Node]:
+    """The count per rule and the table of findings, or the "no findings" line. A Platforms column follows Type when ``need_platforms`` is given."""
+    if findings is None:
+        return [nodes.paragraph(text=NOT_CHECKED)]
     if not findings:
         return [nodes.paragraph(text=NO_FINDINGS)]
     counts = Counter(finding.rule for finding in findings)
     return [
-        _table(["Rule", "Findings"], [[nodes.paragraph(text=rule), nodes.paragraph(text=str(count))] for rule, count in sorted(counts.items())]),
+        _table(["Rule", "Findings"], [[nodes.paragraph(text=rule), nodes.paragraph(text=str(count))] for rule, count in sorted(counts.items())], "Findings per rule"),
         _table(
-            ["Need", "Type", "Rule", "Severity", "Message"],
+            ["Trace item", "Type", *(["Platforms"] if need_platforms else []), "Rule", "Severity", "Message"],
             [
                 [
                     nodes.paragraph("", "", need_link(finding.need)),
                     nodes.paragraph(text=need_type(finding.need)),
+                    *([nodes.paragraph(text=need_platforms(finding.need))] if need_platforms else []),
                     nodes.paragraph(text=finding.rule),
                     nodes.paragraph(text=finding.severity),
                     nodes.paragraph(text=finding.message),
                 ]
                 for finding in findings
             ],
+            "Trace items with findings",
         ),
     ]
+
+
+def totals(types: list[tuple[str, str]], trace_items: dict[str, str], findings: list[Finding]) -> list[tuple[str, int, int, int]]:
+    """Per type: (title, total, traced, missing). Missing counts the trace items with at least one finding."""
+    with_finding = {finding.need for finding in findings}
+    rows = []
+    for type_name, title in types:
+        ids = [item_id for item_id, item_type in trace_items.items() if item_type == type_name]
+        missing = sum(item_id in with_finding for item_id in ids)
+        rows.append((title, len(ids), len(ids) - missing, missing))
+    return rows
+
+
+def selected_types(schema_definitions: dict[str, Any], need_types: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    """The (type, title) of every type a schema rule selects, in the order of ``needs_types``."""
+    selected: set[str] = set()
+    for schema in schema_definitions["schemas"]:
+        type_select = schema.get("select", {}).get("properties", {}).get("type", {})
+        selected.update([type_select["const"]] if "const" in type_select else type_select.get("enum", []))
+    return [(t["directive"], t["title"]) for t in need_types if t["directive"] in selected]
 
 
 class traceability_findings(nodes.General, nodes.Element):
@@ -92,18 +123,50 @@ class traceability_findings(nodes.General, nodes.Element):
 
 
 class TraceabilityFindingsDirective(SphinxDirective):
+    option_spec = {"platforms": directives.flag}
+
     def run(self) -> list[nodes.Node]:
         # The file is rewritten in every build, so the page is read again and shows the current findings.
         self.env.note_dependency(str(Path(self.env.app.outdir) / FINDINGS_FILE))
-        return [traceability_findings()]
+        return [traceability_findings(platforms="platforms" in self.options)]
+
+
+class traceability_totals(nodes.General, nodes.Element):
+    """Filled with the totals per trace item type when its page is written."""
+
+
+class TraceabilityTotalsDirective(SphinxDirective):
+    def run(self) -> list[nodes.Node]:
+        self.env.note_dependency(str(Path(self.env.app.outdir) / FINDINGS_FILE))
+        return [traceability_totals()]
+
+
+def load_findings(app: Sphinx) -> list[Finding] | None:
+    """The findings of this build; None when sphinx-needs wrote no findings file, so the rules did not run."""
+    findings_file = Path(app.outdir) / FINDINGS_FILE
+    return read_findings(json.loads(findings_file.read_text(encoding="utf-8"))) if findings_file.is_file() else None
+
+
+def fill_totals(app: Sphinx, doctree: nodes.document, docname: str) -> None:
+    placeholders = list(doctree.findall(traceability_totals))
+    if not placeholders:
+        return
+    findings = load_findings(app)
+    if findings is None:
+        table: nodes.Node = nodes.paragraph(text=NOT_CHECKED)
+    else:
+        trace_items = {need_id: need["type"] for need_id, need in get_needs_view(app).items()}
+        rows = totals(selected_types(app.config.needs_schema_definitions, app.config.needs_types), trace_items, findings)
+        table = _table(["Type", "Total", "Traced", "Missing"], [[nodes.paragraph(text=str(value)) for value in row] for row in rows])
+    for placeholder in placeholders:
+        placeholder.replace_self(table.deepcopy())
 
 
 def fill_findings(app: Sphinx, doctree: nodes.document, docname: str) -> None:
     placeholders = list(doctree.findall(traceability_findings))
     if not placeholders:
         return
-    findings_file = Path(app.outdir) / FINDINGS_FILE
-    findings = read_findings(json.loads(findings_file.read_text(encoding="utf-8"))) if findings_file.is_file() else []
+    findings = load_findings(app)
     needs = get_needs_view(app)
 
     def need_link(need_id: str) -> nodes.Node:
@@ -117,12 +180,19 @@ def fill_findings(app: Sphinx, doctree: nodes.document, docname: str) -> None:
         need = needs.get(need_id)
         return need["type_name"] if need else ""
 
+    def need_platforms(need_id: str) -> str:
+        need = needs.get(need_id)
+        return ", ".join(need["platforms"]) if need else ""
+
     for placeholder in placeholders:
-        placeholder.replace_self(render(findings, need_link, need_type))
+        placeholder.replace_self(render(findings, need_link, need_type, need_platforms if placeholder["platforms"] else None))
 
 
 def setup(app: Sphinx) -> dict[str, Any]:
     app.add_node(traceability_findings)
     app.add_directive("traceability-findings", TraceabilityFindingsDirective)
+    app.add_node(traceability_totals)
+    app.add_directive("traceability-totals", TraceabilityTotalsDirective)
     app.connect("doctree-resolved", fill_findings)
+    app.connect("doctree-resolved", fill_totals)
     return {"parallel_read_safe": True, "parallel_write_safe": True}

@@ -2,7 +2,8 @@
 
 Every variant report and every component report has a Traceability Report page. It lists the needs of
 that report that break a traceability rule, with the need, its type, the rule, the severity and the
-rule's message, and a count per rule. A report without findings says so.
+rule's message, and a count per rule. A report without findings says so, and a build in which the rules
+did not run says that instead.
 
 The rules are sphinx-needs schema rules in `conf.py` (`needs_schema_definitions`). They follow the
 trace model of the product line documentation (`doc/trace_model.md`):
@@ -33,3 +34,43 @@ that file and renders the page. The product line documentation report has no Tra
 
 To add a rule, add an entry with an `id` to `needs_schema_definitions`. The page reads the rule's name
 from the `id`, so give every rule one.
+
+## The variant aggregated traceability report
+
+A build sees only its own trace items. A platform without tests, such as `pc_terminal`, lists every spec
+as untested, although the `test` build of the same variant tests it. The variant aggregated traceability
+report answers whether the variant as a whole is traced.
+
+A trace item is one element of the trace chain: a requirement, a spec, an implementation, a test or a test
+result (sphinx-needs calls it a "need"). The report merges the trace items of all builds of a variant that
+wrote a `needs.json`: each trace item once, with the union of its links and the platforms whose build has
+it. The traceability rules above then run once on the merged set, so a spec tested on one platform counts
+as tested.
+
+The SPL pipeline (`spl_pypeline.yaml`, step `BuildAggregatedReports`) builds one report per variant into
+`.yanga/build/variants/<variant>/aggregated/reports/`, and the SPL overview links each one on its
+variant's card, above the builds. The report shows:
+
+- **Totals:** one row per trace item type that a rule asks a link of, with the number of trace items, the
+  traced ones and the missing ones. A trace item is missing when it has at least one finding.
+- **Findings:** the same table as on the Traceability Report page of a build, with a Platforms column that lists the platforms
+  of each trace item.
+- **Trace graph:** a link to a page of its own, which uses the full window. It starts with the customer
+  requirements, the hazards, the safety goals, the software requirements and the components. Choose one in
+  the list on the left, or search for any ID or title, to see everything that trace item traces to: up to the
+  customer requirements and down to the tests. In a view that has test results, tick "Test results" to add them, also to
+  the search. A trace item that breaks a rule has a red border
+  and names the rule. Click a box to highlight what it links to; the bar that appears then offers "Show its
+  whole trace", "Hide everything else" and "Open in report". "Back" returns to the view before, "Start view"
+  to the first one. Test suites and test files are left out.
+
+The `trace-graph` directive works in any report, because it shows the trace items of the report it is built
+in. Put it into a page of that report; `:start:` names the trace item whose trace the graph opens on, by its
+ID or, for a component, by its title. The Traceability Report page of every variant and component report has it, in the section "Trace graph"; in
+a component report it opens on that component:
+
+````markdown
+```{trace-graph}
+:start: ARCH_LC
+```
+````

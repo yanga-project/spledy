@@ -2,6 +2,7 @@
 """Configuration"""
 
 import datetime
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -61,15 +62,25 @@ if report_config.report_data and report_config.report_data.has_spl_scope:
             "doc/software_architecture/**",
         ]
     )
-html_context.update(report_config.html_context)
-include_patterns.extend(report_config.include_patterns)
+# A variant aggregated report has its own pages and reads its trace items from the merged file of all builds.
+aggregated_variant = os.environ.get("SPLED_AGGREGATED_VARIANT")
+if aggregated_variant:
+    root_doc = "doc/aggregated/index"
+    html_context["variant"] = aggregated_variant
+    include_patterns = ["doc/aggregated/**"]
+    # needimport reads a path that starts with "/" from the source folder, not from the file system root.
+    needs_import_keys = {"merged": "/" + Path(os.path.relpath(os.environ["SPLED_AGGREGATED_NEEDS"], Path(__file__).parent)).as_posix()}
+else:
+    exclude_patterns.append("doc/aggregated/**")
+    html_context.update(report_config.html_context)
+    include_patterns.extend(report_config.include_patterns)
 
 # Print all include patterns
 print("Include patterns:")
 for pattern in include_patterns:
     print(f" - {pattern}")
 
-project = report_config.project
+project = f"{aggregated_variant} aggregated traceability report" if aggregated_variant else report_config.project
 
 # configuration of built-in stuff ###########################################
 # @see https://www.sphinx-doc.org/en/master/usage/configuration.html
@@ -136,6 +147,13 @@ extensions.append("yanga.sphinx_pytest")
 # The Traceability Report page: the findings of the schema rules below.
 sys.path.insert(0, str(Path(__file__).parent / "doc/_ext"))
 extensions.append("traceability_findings")
+# The trace-graph directive: a link to the trace graph page of the report.
+extensions.append("trace_graph")
+
+# Every report build writes needs.json, so a variant's aggregated report can merge the trace items of all its builds.
+needs_build_json = True
+# The platforms whose build has a trace item, set in the merged file of a variant aggregated report.
+needs_fields = {"platforms": {"description": "Platforms whose build has this trace item", "schema": {"type": "array", "items": {"type": "string"}}, "default": []}}
 
 # needs_types - this option allows the setup of own need types like bugs, user_stories and more.
 # The kinds of work products and their links (doc/trace_model.md). A feature has no trace links: the feature

@@ -35,6 +35,7 @@
           padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
   .card h2 { margin: 0; font-size: 19px; }
   .docs { margin-bottom: 24px; }
+  .doc-list { margin: 0; padding-left: 20px; line-height: 1.8; }
   .desc { margin: 0; color: var(--muted); }
   .label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -73,11 +74,11 @@
   {%- if overview.documentation %}
   <section class="card docs">
     <h2>Product line documentation</h2>
-    <div class="sections">
-      {%- for entry in overview.documentation %}
-      <a class="report" href="{{ entry.link }}" target="_blank" rel="noopener">{{ entry.name }}</a>
+    <ul class="doc-list">
+      {%- for entry in overview.documentation if "/aggregated/" not in entry.link %}
+      <li><a class="report" href="{{ entry.link }}" target="_blank" rel="noopener">{{ entry.name }}</a></li>
       {%- endfor %}
-    </div>
+    </ul>
   </section>
   {%- endif %}
 
@@ -88,6 +89,12 @@
       {%- if variant.description %}
       <p class="desc">{{ variant.description }}</p>
       {%- endif %}
+      {%- for entry in overview.documentation if entry.link.startswith("variants/" ~ variant.name ~ "/aggregated/") %}
+      <div>
+        <div class="label">Variant</div>
+        <a class="report" href="{{ entry.link }}" target="_blank" rel="noopener">Aggregated traceability report</a>
+      </div>
+      {%- endfor %}
       <div>
         <div class="label">Builds</div>
         <table>
