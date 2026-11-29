@@ -2,8 +2,6 @@
 """Configuration"""
 
 import datetime
-import os
-from pathlib import Path
 from typing import Any
 
 from yanga_core.docs.sphinx import SphinxConfig
@@ -62,13 +60,16 @@ if report_config.report_data and report_config.report_data.has_spl_scope:
         ]
     )
 # A variant aggregated report has its own pages and reads its trace items from the merged file of all builds.
-aggregated_variant = os.environ.get("SPLED_AGGREGATED_VARIANT")
+aggregated_variant = report_config.report_data.variant_name if report_config.report_data and report_config.report_data.has_variant_aggregated_scope else None
 if aggregated_variant:
-    root_doc = "doc/aggregated/index"
     html_context["variant"] = aggregated_variant
     include_patterns = ["doc/aggregated/**"]
-    # needimport reads a path that starts with "/" from the source folder, not from the file system root.
-    needs_import_keys = {"merged": "/" + Path(os.path.relpath(os.environ["SPLED_AGGREGATED_NEEDS"], Path(__file__).parent)).as_posix()}
+    if merged := report_config.report_data.files("trace-items"):
+        # A path that starts with "/" and is relative to the project root, which is the source folder here.
+        needs_import_keys = {"merged": merged[0]}
+    else:
+        # Nothing was merged, so the page that imports the merged file is left out.
+        exclude_patterns.append("doc/aggregated/trace_items.md")
 else:
     exclude_patterns.append("doc/aggregated/**")
     html_context.update(report_config.html_context)
@@ -148,8 +149,6 @@ extensions.append("sphinx_needs_trace")
 
 # Every report build writes needs.json, so a variant's aggregated report can merge the trace items of all its builds.
 needs_build_json = True
-# The platforms whose build has a trace item, set in the merged file of a variant aggregated report.
-needs_fields = {"platforms": {"description": "Platforms whose build has this trace item", "schema": {"type": "array", "items": {"type": "string"}}, "default": []}}
 
 # needs_types - this option allows the setup of own need types like bugs, user_stories and more.
 # The kinds of work products and their links (doc/trace_model.md). A feature has no trace links: the feature

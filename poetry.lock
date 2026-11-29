@@ -4087,14 +4087,14 @@ dev = ["pytest", "setuptools"]
 
 [[package]]
 name = "yanga"
-version = "2.51.0"
+version = "2.52.0"
 description = "Yet another ninja generator to build C/CPP projects."
 optional = false
 python-versions = "<4.0,>=3.11"
 groups = ["main"]
 files = [
-    {file = "yanga-2.51.0-py3-none-any.whl", hash = "sha256:7d9bca9dc3fc0b83a0bb5d20eb65dc4a16738e31db356e9c71601567c68f43dc"},
-    {file = "yanga-2.51.0.tar.gz", hash = "sha256:81f3fcb338acb91e854389b2662d74a895f5db61cbf38fc6e152a2d47bbc9a63"},
+    {file = "yanga-2.52.0-py3-none-any.whl", hash = "sha256:d4e855bf9c4e5eed4fe2bdacc43b38974f5164cd687408f23b9e9a545bbca600"},
+    {file = "yanga-2.52.0.tar.gz", hash = "sha256:0709396c3a11db346f4680db4eb1ec897d59f87a3e930248ba2abd180ca7e996"},
 ]
 
 [package.dependencies]
@@ -4119,21 +4119,21 @@ pypeline-semantic-release = ">=0.5.1,<1"
 pyyaml = {version = ">=6", optional = true, markers = "extra == \"zephyr\""}
 requests = {version = ">=2.32.4", optional = true, markers = "extra == \"zephyr\""}
 typer = ">=0,<1"
-yanga-core = ">=0.18,<1"
+yanga-core = ">=0.19,<1"
 
 [package.extras]
 zephyr = ["jsonschema (>=4)", "packaging (>=23)", "pyelftools (>=0.29)", "pykwalify (>=1.8)", "pyyaml (>=6)", "requests (>=2.32.4)"]
 
 [[package]]
 name = "yanga-core"
-version = "0.18.0"
+version = "0.19.0"
 description = "Core library for C/C++ software product line engineering."
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "yanga_core-0.18.0-py3-none-any.whl", hash = "sha256:0642c2d75f1b8db3d077d80083ae82d3c01bf3c8c1b2a7a044f6e2d47be38f7b"},
-    {file = "yanga_core-0.18.0.tar.gz", hash = "sha256:fcb9aafba9a05734ab6779539261fcd3be408bdfaaf27714e6e6d4e258f3ffd2"},
+    {file = "yanga_core-0.19.0-py3-none-any.whl", hash = "sha256:564b4f621e9c2908eb2ee0dab7dbf8a3c78f7eb154c2995807ff3084d2f23ada"},
+    {file = "yanga_core-0.19.0.tar.gz", hash = "sha256:3f5c4ed6acf28214616a1aba9f00ec29b334d19beb7ca787359e14e67f9831f9"},
 ]
 
 [package.dependencies]
@@ -4146,6 +4146,9 @@ pick = ">=2.2,<3"
 py-app-dev = ">=2.22,<3"
 pypeline-runner = ">=1.41.0,<2"
 typer = ">=0,<1"
+
+[package.extras]
+trace = ["sphinx-needs-trace (>=0.1,<1)"]
 
 [[package]]
 name = "zstandard"
@@ -4262,4 +4265,4 @@ cffi = ["cffi (>=1.17,<2.0) ; platform_python_implementation != \"PyPy\" and pyt
 [metadata]
 lock-version = "2.1"
 python-versions = "<4.0,>=3.11"
-content-hash = "47f2240f5523633d4945dd291187a7f80d99188479fb47f82c6710d41516ab81"
+content-hash = "d224a44bbaccec391f1b38c75ca6f30e4c77c94be0e8d1fe840488c062745bac"

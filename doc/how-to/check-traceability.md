@@ -47,7 +47,7 @@ wrote a `needs.json`: each trace item once, with the union of its links and the 
 it. The traceability rules above then run once on the merged set, so a spec tested on one platform counts
 as tested.
 
-The SPL pipeline (`spl_pypeline.yaml`, step `BuildAggregatedReports`) builds one report per variant into
+The SPL pipeline (`spl_pypeline.yaml`, step `BuildVariantAggregatedReports` of yanga-core) builds one report per variant into
 `.yanga/build/variants/<variant>/aggregated/reports/`, and the SPL overview links each one on its
 variant's card, above the builds. The report shows:
 
@@ -65,7 +65,7 @@ variant's card, above the builds. The report shows:
 
 The directives `traceability-findings`, `traceability-totals` and `trace-graph` come from the package
 sphinx-needs-trace; its docs describe their options: [Usage](https://github.com/yanga-project/sphinx-needs-trace/blob/main/docs/usage.md).
-The merge of the builds is the package's `merge_trace_items`:
+The merge of the builds is the package's `merge_needs_files`:
 [Merge the trace items of several builds](https://github.com/yanga-project/sphinx-needs-trace/blob/main/docs/merge.md).
 
 The `trace-graph` directive shows the trace items of the report it is built in. The Traceability Report page of every

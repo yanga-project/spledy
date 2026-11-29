@@ -17,17 +17,17 @@ pipeline:
   - step: SphinxBuildReport
     description: Build conf.py and index.md into .yanga/build/spl/reports
     module: yanga_core.steps.sphinx_build_report
-  - step: BuildAggregatedReports
-    description: Merge the trace items of each variant's builds and build its aggregated traceability report
-    file: pipeline/aggregate_traceability.py
-    config:
-      variants: [Disco, Sleep, Spa]
   - step: WritePublishManifest
     description: Record the SPL documentation in .yanga/build/spl/publish_manifest.json
     module: yanga_core.steps.write_publish_manifest
   - step: CollectPublishManifests
     description: Read the manifests the variant builds left under .yanga/build/variants
     module: yanga_core.steps.collect_publish_manifests
+  - step: BuildVariantAggregatedReports
+    description: Merge the trace items of each variant's builds and build its aggregated traceability report
+    module: yanga_core.steps.build_variant_aggregated_reports
+    config:
+      root_doc: doc/aggregated/index
   - step: RenderSplOverview
     description: Fill spl_overview.html.jinja and write .yanga/build/index.html
     module: yanga_core.steps.render_spl_overview

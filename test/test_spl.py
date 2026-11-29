@@ -102,13 +102,17 @@ def test_overview_links_every_aggregated_report(overview_file: Path, variant: st
     html = overview_file.read_text(encoding="utf-8")
 
     # Act
-    entries = json.loads((overview_file.parent / "spl/publish_manifest.json").read_text(encoding="utf-8"))["entries"]
+    spl_entries = json.loads((overview_file.parent / "spl/publish_manifest.json").read_text(encoding="utf-8"))["entries"]
+    manifest = json.loads((overview_file.parent / "variants" / variant / "aggregated/publish_manifest.json").read_text(encoding="utf-8"))
     card = html[html.index(f"<h2>{variant}</h2>") :].split("</article>")[0]
 
     # Assert
     assert f'href="{link}"' in card, f"The {variant} card does not link its aggregated report"
     assert card.index(f'href="{link}"') < card.index("Builds"), f"The aggregated report is not above the builds of {variant}"
-    assert link in [entry["link"] for entry in entries]
+    # The report belongs to its variant: it has its own manifest and is not in the manifest of the product line run.
+    assert manifest["scope"] == "VARIANT_AGGREGATED"
+    assert [entry["link"] for entry in manifest["entries"]] == [link]
+    assert [entry["link"] for entry in spl_entries if "/aggregated/" in entry["link"]] == []
 
 
 # Tested on the test platform (a test case links it), but not in the pc_terminal build, which has no test cases.

@@ -75,7 +75,7 @@
   <section class="card docs">
     <h2>Product line documentation</h2>
     <ul class="doc-list">
-      {%- for entry in overview.documentation if "/aggregated/" not in entry.link %}
+      {%- for entry in overview.documentation %}
       <li><a class="report" href="{{ entry.link }}" target="_blank" rel="noopener">{{ entry.name }}</a></li>
       {%- endfor %}
     </ul>
@@ -89,10 +89,10 @@
       {%- if variant.description %}
       <p class="desc">{{ variant.description }}</p>
       {%- endif %}
-      {%- for entry in overview.documentation if entry.link.startswith("variants/" ~ variant.name ~ "/aggregated/") %}
+      {%- for report in variant.reports %}
       <div>
         <div class="label">Variant</div>
-        <a class="report" href="{{ entry.link }}" target="_blank" rel="noopener">Aggregated traceability report</a>
+        <a class="report" href="{{ report.link }}" target="_blank" rel="noopener">Aggregated traceability report</a>
       </div>
       {%- endfor %}
       <div>
