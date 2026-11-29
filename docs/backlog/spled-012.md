@@ -1,5 +1,5 @@
 ---
-status: In Progress
+status: Done (2026-11-29)
 priority: Medium
 ---
 
@@ -38,6 +38,7 @@ A **trace item** is one element of the trace chain (requirement, spec, implement
 - **Totals:** one row per trace item type that a schema rule asks a link of. Missing = trace items with at least one finding; traced = total minus missing.
 - **Graph filter:** an unanchored, case-sensitive regular expression on ID and title; shows the matches, their direct neighbours and the links between them. IDs link to the trace item's entry in the aggregated report.
 - **Mermaid stays as it is in this change** (2026-11-28): plan step 2 and the criterion on integrity hashes wait for later work, so the item stays In Progress after this change. Found while planning: sphinxcontrib-mermaid 2.1.1 always writes `import mermaid from "<url>"` as an ES module, and `mermaid@11.12.1/dist/mermaid.esm.min.mjs` imports 146 chunks, so an import map that hashes only the entry leaves the chunks unchecked.
+- **The integrity hashes moved to SPLED-014** (2026-11-29): the criterion "No report page loads an external script or module without an integrity hash" and plan step 2 are not part of this item any more, so it can be closed. Decided by the human.
 - **Fields that differ between builds** (2026-11-28): links and `platforms` are merged as a union; every other field comes from the first build in sorted platform order. A field that differs is noted in the merged file and shown nowhere in this increment.
 - **Builds found on disk** (2026-11-28): the step finds a variant's builds by the `publish_manifest.json` files under `.yanga/build/variants/<variant>/`, skipping `aggregated/`. `test/test_spl.py` deletes old manifests first, so these are its builds.
 - **Trace graph after the UAT** (2026-11-28): replaces the graph filter above; agreed on a mockup. The `trace-graph` directive renders a link, and each report that uses it gets one standalone page `trace_graph.html` with the data embedded, so it also opens from `file://`. It shows the trace items of the report it is built in, so it works in any report; `:start:` names the item whose trace it opens on, by ID or, for a component, by title. The Traceability Report page of each variant and component report has it, in a section "Trace graph"; in a component report it opens on its component. The page leaves out the report structure of sphinx-test-reports (test suites, test files, the `links` link type). It starts with the customer requirements, hazards, safety goals, software requirements and architecture elements. A list on the left offers customer requirements, components (architecture elements, by title) and software requirements, and a search over all IDs and titles; choosing one shows its trace: everything above it and everything below it, in layers, a long layer wrapped. Test results are shown only when "Test results" is ticked. A trace item is a box like a class diagram: ID and title, a line, then type, platforms, result and the rules it breaks; one with a finding has a red border. A click highlights the box and its direct links and offers "Show its whole trace", "Hide everything else" and "Open in report"; a double click shows its whole trace. "Back" returns to the view before, "Start view" to the first.
@@ -67,7 +68,6 @@ Moving it to yanga-core, the further graph features, renaming existing pages to 
 - [x] The findings table lists the platforms of each trace item; the per-build page gets the same column name and captions. Check: unit test; `test/test_traceability_findings.py` passes.
 - [x] The trace graph page as defined in "Trace graph after the UAT". Check: unit tests on the graph data; `test/test_spl.py` on the page and its link; the views and clicks in the UAT.
 - [x] The overview links each aggregated report. Check: `test/test_spl.py` on the overview and the SPL manifest.
-- [ ] No report page loads an external script or module without an integrity hash. Check: test over the built HTML (script tags and the import map).
 - [x] `doc/how-to/check-traceability.md` describes the report and the filter. Check: test on the built page.
 
 ## UAT

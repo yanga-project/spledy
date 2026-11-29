@@ -10,8 +10,6 @@
 
 ### In Progress
 
-- [SPLED-012 — Variant aggregated traceability report for every variant](spled-012.md)
-
 ### Blocked
 
 ### Ready
