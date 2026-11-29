@@ -93,10 +93,6 @@ def test_every_variant_has_an_aggregated_report(overview_file: Path, variant: st
     assert 'href="doc/aggregated/index.html"' in graph_page, f"The trace graph page of {variant} does not link back to the front page"
     for asset in re.findall(r'(?:src|href)="(_static/[^"]+)"', graph_page):
         assert (reports / asset).is_file(), f"The trace graph page of {variant} loads {asset}, which is not in the report"
-    # Each element the graph script looks up by its ID must be exactly one element of the page.
-    script = (reports / "_static/trace_graph.js").read_text(encoding="utf-8")
-    for element_id in set(re.findall(r'\bel\("([\w-]+)"\)', script)):
-        assert len(re.findall(rf'id="{element_id}"', graph_page)) == 1, f"{element_id!r} is not one element of the graph page of {variant}"
 
 
 @pytest.mark.parametrize("variant", AGGREGATED)
@@ -334,4 +330,4 @@ def test_how_to_describes_the_aggregated_report_and_the_trace_graph(overview_fil
     html = page.read_text(encoding="utf-8")
 
     # Assert
-    assert [word for word in ("aggregated", "trace item", "Hide everything else") if word not in html] == []
+    assert [word for word in ("aggregated", "trace item", "every trace item except the test results", "one heading per", "sphinx-needs-trace/blob/main/docs/trace-graph.md") if word not in html] == []

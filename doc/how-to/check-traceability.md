@@ -29,7 +29,7 @@ A spec that is tested only behind a feature the variant does not select shows up
 report only.
 
 Findings never fail the build. sphinx-needs logs them and writes them to `schema_violations.json` in the
-report's output folder; the `traceability-findings` directive (`doc/_ext/traceability_findings.py`) reads
+report's output folder; the `traceability-findings` directive reads
 that file and renders the page. The product line documentation report has no Traceability Report page.
 
 To add a rule, add an entry with an `id` to `needs_schema_definitions`. The page reads the rule's name
@@ -55,19 +55,21 @@ variant's card, above the builds. The report shows:
   traced ones and the missing ones. A trace item is missing when it has at least one finding.
 - **Findings:** the same table as on the Traceability Report page of a build, with a Platforms column that lists the platforms
   of each trace item.
-- **Trace graph:** a link to a page of its own, which uses the full window. It starts with the customer
-  requirements, the hazards, the safety goals, the software requirements and the components. Choose one in
-  the list on the left, or search for any ID or title, to see everything that trace item traces to: up to the
-  customer requirements and down to the tests. In a view that has test results, tick "Test results" to add them, also to
-  the search. A trace item that breaks a rule has a red border
-  and names the rule. Click a box to highlight what it links to; the bar that appears then offers "Show its
-  whole trace", "Hide everything else" and "Open in report". "Back" returns to the view before, "Start view"
-  to the first one. Test suites and test files are left out.
+- **Trace graph:** a link to a page of its own, which uses the full window.
+  It starts with every trace item except the test results.
+  The list on the left has one heading per trace item type that the report has, such as "Customer Requirement"
+  or "Architecture Element". Choose a trace item in the list, or search for any ID or title, to see everything
+  it traces to: up to the customer requirements and down to the tests. A trace item that breaks a rule has a
+  red border and names the rule. The rest of the page is described in the docs of the package:
+  [The trace graph page](https://github.com/yanga-project/sphinx-needs-trace/blob/main/docs/trace-graph.md).
 
-The `trace-graph` directive works in any report, because it shows the trace items of the report it is built
-in. Put it into a page of that report; `:start:` names the trace item whose trace the graph opens on, by its
-ID or, for a component, by its title. The Traceability Report page of every variant and component report has it, in the section "Trace graph"; in
-a component report it opens on that component:
+The directives `traceability-findings`, `traceability-totals` and `trace-graph` come from the package
+sphinx-needs-trace; its docs describe their options: [Usage](https://github.com/yanga-project/sphinx-needs-trace/blob/main/docs/usage.md).
+The merge of the builds is the package's `merge_trace_items`:
+[Merge the trace items of several builds](https://github.com/yanga-project/sphinx-needs-trace/blob/main/docs/merge.md).
+
+The `trace-graph` directive shows the trace items of the report it is built in. The Traceability Report page of every
+variant and component report has it, in the section "Trace graph"; in a component report it opens on that component:
 
 ````markdown
 ```{trace-graph}

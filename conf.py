@@ -3,7 +3,6 @@
 
 import datetime
 import os
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -144,11 +143,8 @@ extensions.append("sphinx_needs")
 extensions.append("sphinx_test_reports")
 # Test specs in the docstrings of pytest test functions, titled `<module>.<function>`.
 extensions.append("yanga.sphinx_pytest")
-# The Traceability Report page: the findings of the schema rules below.
-sys.path.insert(0, str(Path(__file__).parent / "doc/_ext"))
-extensions.append("traceability_findings")
-# The trace-graph directive: a link to the trace graph page of the report.
-extensions.append("trace_graph")
+# The Traceability Report page (the findings of the schema rules below) and the trace graph page of the report.
+extensions.append("sphinx_needs_trace")
 
 # Every report build writes needs.json, so a variant's aggregated report can merge the trace items of all its builds.
 needs_build_json = True

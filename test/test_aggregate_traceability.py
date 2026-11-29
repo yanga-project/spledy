@@ -4,72 +4,8 @@ from pathlib import Path
 import pytest
 from sphinx.cmd.build import build_main
 
-from aggregate_traceability import find_builds, merge_trace_items, needs_file
-
-LINK_TYPES = ["tests", "links"]
-
-
-def trace_item(title: str = "Control light", **links: list[str]) -> dict:
-    return {"id": "SWDD_LC-101", "type": "swdd", "title": title, "tests": [], "links": [], **links}
-
-
-def test_same_trace_item_in_two_builds_merges_links_and_platforms() -> None:
-    # Arrange
-    builds = {
-        "test": {"SWDD_LC-101": trace_item(tests=["T_A"])},
-        "pc_terminal": {"SWDD_LC-101": trace_item(tests=["T_A", "T_B"])},
-    }
-
-    # Act
-    merged = merge_trace_items(builds, LINK_TYPES)
-
-    # Assert
-    assert list(merged) == ["SWDD_LC-101"]
-    assert merged["SWDD_LC-101"]["tests"] == ["T_A", "T_B"]
-    assert merged["SWDD_LC-101"]["platforms"] == ["pc_terminal", "test"]
-    assert "conflicting_fields" not in merged["SWDD_LC-101"]
-
-
-def test_trace_item_of_one_build_keeps_only_its_platform() -> None:
-    # Arrange
-    builds = {
-        "test": {"SWDD_LC-101": trace_item(), "TEST_LC-001": {"id": "TEST_LC-001", "type": "testcase", "title": "t"}},
-        "pc_terminal": {"SWDD_LC-101": trace_item()},
-    }
-
-    # Act
-    merged = merge_trace_items(builds, LINK_TYPES)
-
-    # Assert
-    assert merged["TEST_LC-001"]["platforms"] == ["test"]
-    assert merged["SWDD_LC-101"]["platforms"] == ["pc_terminal", "test"]
-
-
-def test_differing_field_comes_from_first_platform_and_is_noted() -> None:
-    # Arrange
-    builds = {
-        "test": {"SWDD_LC-101": trace_item(title="From test")},
-        "pc_terminal": {"SWDD_LC-101": trace_item(title="From pc_terminal")},
-    }
-
-    # Act
-    merged = merge_trace_items(builds, LINK_TYPES)
-
-    # Assert
-    assert merged["SWDD_LC-101"]["title"] == "From pc_terminal"
-    assert merged["SWDD_LC-101"]["conflicting_fields"] == ["title"]
-
-
-def test_needs_file_has_the_format_needimport_reads() -> None:
-    # Arrange
-    needs = {"SWDD_LC-101": trace_item()}
-
-    # Act
-    written = needs_file(needs)
-
-    # Assert: the keys needs_build_json writes and needimport reads
-    assert written["current_version"] == ""
-    assert written["versions"][""]["needs"] == needs
+from aggregate_traceability import find_builds
+from sphinx_needs_trace import needs_file
 
 
 def write_build(build_dir: Path, variant: str, platform: str, report_dir: str, scope: str = "VARIANT", needs: bool = True) -> None:
