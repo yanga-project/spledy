@@ -4,6 +4,8 @@ This demo repository contains a tiny but fully fledged [SPL](https://en.wikipedi
 
 [![CI](https://github.com/cuinixam/spled/actions/workflows/test.yml/badge.svg)](https://github.com/cuinixam/spled/actions/workflows/test.yml)
 
+Documentation: <https://yanga-project.dev/spledy/>
+
 ## Start developing
 
 ### Windows (PowerShell)
@@ -55,7 +57,7 @@ Driving the same image from the terminal (podman on macOS, a local yanga under t
 
 Building the SPL overview page from the built variants is in [doc/how-to/build-the-spl-overview.md](doc/how-to/build-the-spl-overview.md).
 
-How every push to `develop` publishes the overview to <https://yanga-project.dev/SPLedY/> is in [doc/how-to/publish-the-spl-overview.md](doc/how-to/publish-the-spl-overview.md).
+How every push to `develop` publishes the overview to <https://yanga-project.dev/spledy/> is in [doc/how-to/publish-the-spl-overview.md](doc/how-to/publish-the-spl-overview.md).
 
 What to do when a macOS host build stops with `ld: tapi error: malformed file` is in [doc/how-to/fix-the-macos-tapi-error.md](doc/how-to/fix-the-macos-tapi-error.md).
 

@@ -1,7 +1,7 @@
 # Publish the SPL overview
 
 Every push to `develop` publishes the SPL overview and the reports it links to at
-<https://yanga-project.dev/SPLedY/>. The site shows only the latest state of `develop`; it keeps
+<https://yanga-project.dev/spledy/>. The site shows only the latest state of `develop`; it keeps
 no history, and it is stored in no branch.
 
 ## How it works
