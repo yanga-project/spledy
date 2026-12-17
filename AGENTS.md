@@ -82,7 +82,7 @@ pytest test/test_Disco.py      # Test Disco variant on all platforms
 .\yanga.ps1 run --variant Spa --platform test --target all
 ```
 
-### Feature Configuration
+### Feature Selection
 
 ```bash
 # Product features of a variant: kconfiglib's editor on variants/<Name>/config.txt
@@ -129,8 +129,9 @@ variants:
   feature_selection:
     file: variants/MyVariant/config.txt
   testing:
-  - framework: gtest
-    sources: [test_myvariant.cc]  # variant test, next to this yaml file
+  - framework: pytest
+    # every variant lists every file in variants/tests/; a test skips where its feature is not selected
+    sources: [variants/tests/test_power_button.py, variants/tests/test_colour.py, variants/tests/test_brightness.py, variants/tests/test_blinking.py]
   platforms:
     test:
       components: [test_integrations_spled]  # Platform-specific components

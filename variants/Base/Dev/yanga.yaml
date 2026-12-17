@@ -1,7 +1,0 @@
-variants:
-- name: Base/Dev
-  description: Auto-generated variant for Base/Dev
-  components:
-  - rte
-  - examples_hello_gmock
-  - examples_flight_controller

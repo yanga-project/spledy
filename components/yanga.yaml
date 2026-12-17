@@ -14,34 +14,6 @@ components:
   required_components:
   - button_interface
   - platform_types
-- name: examples_hello_gmock
-  path: components/examples/hello_gmock
-  docs_sources:
-  - doc/index.md
-  sources:
-  - src/hello_gmock.c
-  testing:
-  - framework: gtest
-    sources:
-    - test/test_hello_gmock_suite.cc
-  include_directories:
-  - path: src
-    scope: PUBLIC
-- name: examples_flight_controller
-  path: components/examples/flight_controller
-  docs_sources:
-  - doc/index.md
-  sources:
-  - src/flight_controller.c
-  testing:
-  - framework: gtest
-    sources:
-    - test/test_flight_controller.cc
-  include_directories:
-  - path: src
-    scope: PUBLIC
-  required_components:
-  - rte
 - name: spled
   path: components/spled
   sources:

@@ -35,7 +35,7 @@ html_context: dict[str, Any] = {
         # Add current execution time in UTC
         "timestamp": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S %Z")
     },
-    # TODO: the feature configuration is not yet implemented
+    # TODO: the feature selection is not yet implemented
     "config": {},
 }
 

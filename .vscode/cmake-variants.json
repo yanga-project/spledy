@@ -1,12 +1,6 @@
 {
   "variant": {
     "choices": {
-      "Base/Dev": {
-        "short": "Base/Dev",
-        "settings": {
-          "VARIANT": "Base/Dev"
-        }
-      },
       "Sleep": {
         "short": "Sleep",
         "settings": {
@@ -38,7 +32,7 @@
         }
       }
     },
-    "default": "Base/Dev"
+    "default": "Disco"
   },
   "buildType": {
     "choices": {

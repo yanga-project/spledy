@@ -41,7 +41,7 @@ BLINKING_CHAIN = [
     "SWDD_LC-104",
     "SWIMPL_LC-004",
     "TS_LC-004",
-    "VT_DISCO-001",
+    "VT_BLINK-001",
 ]
 # The rules of the levels above the detailed design, and the one finding left on purpose among them.
 CHAIN_RULES = {
@@ -206,18 +206,20 @@ class Test_Disco:
         assert 'href="source:' not in html, "An unresolved source: link is left"
         assert 'href="vscode://' not in html, "A production declaration fell back to VS Code"
 
-    def test_platform_variant_test_runs_and_reports_its_coverage(self, test_platform_build_dir: Path):
+    def test_platform_shared_variant_tests_run_and_report_their_coverage(self, test_platform_build_dir: Path):
         # Arrange
-        junit = test_platform_build_dir / "variant_test/variant_test_junit.xml"
+        junit = test_platform_build_dir / f"variant_test/{VARIANT_NAME}_pytest_junit.xml"
         coverage_page = test_platform_build_dir / "reports/variant_test_coverage/index.html"
 
         # Act
-        suites = ElementTree.parse(junit).getroot()
+        suite = ElementTree.parse(junit).getroot().find("testsuite")
+        modules = {case.get("classname") for case in suite.iter("testcase")}
         report = (test_platform_build_dir / "reports/doc/verification_results.html").read_text(encoding="utf-8")
 
         # Assert
-        assert int(suites.get("tests", 0)) > 0, f"No variant test ran in {junit}"
-        assert suites.get("failures") == "0" and suites.get("errors") == "0", f"The variant test failed, see {junit}"
+        assert int(suite.get("tests", 0)) > 0, f"No variant test ran in {junit}"
+        assert suite.get("failures") == "0" and suite.get("errors") == "0", f"A variant test failed, see {junit}"
+        assert {module.rsplit(".", 1)[0] for module in modules} == {"variants.tests"}, f"A variant test is not one of the shared tests: {modules}"
         # gcovr's nested report gives each covered file its own page next to the index.
         assert any(coverage_page.parent.glob("index.spled.c.*.html")), f"spled.c is missing from {coverage_page.parent}"
         coverage_link = VARIANT_COVERAGE_PAGE_LINK.search(report)
@@ -352,7 +354,7 @@ class Test_Disco:
             "Components",
             "Integrations",
             "Variant Test Specification",
-            "Variant Feature Configuration",
+            "Variant Feature Selection",
             "Verification Results",
             "Build Targets",
         ]
@@ -481,7 +483,7 @@ class Test_Disco:
 
         # Assert
         assert chain_findings == GAPS_ON_PURPOSE
-        assert "VT_DISCO-001" not in findings, "The variant test spec has a finding, for example no result"
+        assert "VT_BLINK-001" not in findings, "The variant test spec has a finding, for example no result"
         assert all(need in html for need, _ in GAPS_ON_PURPOSE)
 
     def test_pc_terminal_verification_results_chapter_has_only_the_traceability_page(self, pc_terminal_build_dir: Path):
