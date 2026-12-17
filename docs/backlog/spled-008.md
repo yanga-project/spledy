@@ -21,7 +21,7 @@ SPLedY tests with gtest only, plus a hand-made pytest test of the Disco variant 
 - [variants/Disco/yanga.yaml](../../variants/Disco/yanga.yaml): the variant's gtest block.
 - [platforms/test/yanga.yaml](../../platforms/test/yanga.yaml): the generators of the `test` platform (named `gtest` before this item).
 - [platforms/pc_gui/spled_lib.py](../../platforms/pc_gui/spled_lib.py), [test/test_Disco.py](../../test/test_Disco.py): the hand-written binding and test.
-- [doc/components.md](../../doc/components.md), [doc/containers.md](../../doc/containers.md): the report pages by kind.
+- [doc/components.md](../../doc/components.md), `doc/containers.md`: the report pages by kind.
 
 ## Scope decisions
 

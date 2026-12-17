@@ -21,7 +21,7 @@ sphinx-needs (9.2 and later) validates needs against schema rules during the bui
 - [README.md](../../README.md), lines 54 to 62: the links to the how-to pages, where the new how-to gets its link.
 - [conf.py](../../conf.py): the extensions (lines 116 to 119, no local extension and no import path entry yet), the need types `req`, `spec`, `impl`, `test` (lines 122 to 138), the links `links`, `implements`, `tests`, `results` (lines 142 to 165), and the `test-results-required` rule with no `severity`, so it is a violation, and a comment that says it fails the build (lines 168 to 178).
 - [index.md](../../index.md): the component report (line 10, `create_component_myst_toc`), the product line documentation report (lines 12 to 25, no Reports chapter) and the variant report, which adds the Reports chapter only when merged, variant test, coverage or overall results exist (lines 49 to 51).
-- [doc/reports.md](../../doc/reports.md): the Reports chapter, one toctree per report group, empty groups skipped (SPLED-006).
+- `doc/reports.md`: the Reports chapter, one toctree per report group, empty groups skipped (SPLED-006).
 - [doc/how-to/](../../doc/how-to/): four how-to pages, the place for the new one.
 - [pyproject.toml](../../pyproject.toml), line 15: `sphinx-needs>=9.1,<10`; `poetry.lock` holds 9.2.0.
 - [test/test_Disco.py](../../test/test_Disco.py): the `test_platform_build_dir` fixture builds `report` and `light_controller_report` on the `test` platform (lines 66 to 79); the check of `reports/doc/reports.html` (lines 180 to 196) is the model for the page check.
