@@ -1,13 +1,22 @@
 components:
 - name: rte_types
   path: components/rte
+  sources:
+  - src/rte_types.h
   include_directories:
   - path: src
     scope: PUBLIC
 - name: rte
   path: components/rte
+  docs_sources:
+  - doc/index.md
   sources:
   - src/rte.c
+  - src/rte.h
+  testing:
+  - framework: gtest
+    sources:
+    - test/test_rte.cc
   include_directories:
   - path: src
     scope: PUBLIC
@@ -18,6 +27,7 @@ components:
   path: components/spled
   sources:
   - src/spled.c
+  - src/spled.h
   testing:
   - framework: gtest
     sources:
@@ -39,6 +49,7 @@ components:
   - doc/index.md
   sources:
   - src/power_signal_processing.c
+  - src/power_signal_processing.h
   testing:
   - framework: gtest
     sources:
@@ -54,6 +65,7 @@ components:
   - doc/index.md
   sources:
   - src/light_controller.c
+  - src/light_controller.h
   testing:
   - framework: gtest
     sources:
@@ -72,6 +84,7 @@ components:
   - doc/index.md
   sources:
   - src/power_button.c
+  - src/power_button.h
   testing:
   - framework: gtest
     sources:
@@ -86,6 +99,8 @@ components:
   - rte
 - name: led_interface
   path: components/led_interface
+  sources:
+  - led_interface.h
   include_directories:
   - path: .
     scope: PUBLIC
@@ -93,6 +108,8 @@ components:
   - rte
 - name: button_interface
   path: components/button_interface
+  sources:
+  - button_interface.h
   include_directories:
   - path: .
     scope: PUBLIC
@@ -104,6 +121,7 @@ components:
   - doc/index.md
   sources:
   - src/main_control_knob.c
+  - src/main_control_knob.h
   testing:
   - framework: gtest
     sources:
@@ -213,6 +231,7 @@ components:
   - doc/index.md
   sources:
   - src/brightness_controller.c
+  - src/brightness_controller.h
   testing:
   - framework: gtest
     sources:

@@ -109,7 +109,8 @@ target. A platform's selection cannot be edited without a variant.
 ```yaml
 - name: my_component
   path: components/my_component
-  sources: [src/my_component.c]
+  sources: [src/my_component.c, src/my_component.h]  # headers too: each gets a page in the component report
+  # a header-only component gets its page only when the variant lists it under components
   testing:
   - framework: gtest
     sources: [test/test_my_component.cc]  # GoogleTest tests

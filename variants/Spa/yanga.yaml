@@ -3,6 +3,10 @@ variants:
   description: The LED brightness pulsates and cycles through different colors
   components:
   - rte
+  - rte_types
+  - led_interface
+  - button_interface
+  - platform_types
   - spled
   - power_signal_processing
   - light_controller

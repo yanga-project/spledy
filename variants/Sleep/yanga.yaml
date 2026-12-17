@@ -3,6 +3,10 @@ variants:
   description: The LED has a constant color and one can change the brightness
   components:
   - rte
+  - rte_types
+  - led_interface
+  - button_interface
+  - platform_types
   - spled
   - brightness_controller
   - light_application

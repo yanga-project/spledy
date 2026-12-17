@@ -55,7 +55,7 @@ platforms:
             kconfig_root: platforms/zephyr/KConfig
             app_config_dir: platforms/zephyr/app
     build_targets: [all, flash, report]
-    components: [platform_types, zephyr_adapters, zephyr_led_gpio]
+    components: [zephyr_adapters, zephyr_led_gpio]
     configs:
       - id: west
         file: platforms/zephyr/west.yaml
@@ -114,7 +114,7 @@ platforms:
             # ships more than one libc; naming it skips that code. Relative to the toolchain.
             sysroot: picolibc/riscv64-zephyr-elf
     build_targets: [all, flash, report]
-    components: [platform_types, zephyr_adapters, zephyr_led_ws2812]
+    components: [zephyr_adapters, zephyr_led_ws2812]
     configs:
       - id: west
         file: platforms/zephyr/west.yaml
@@ -172,7 +172,7 @@ platforms:
             toolchain_app: riscv64-zephyr-elf
             sysroot: picolibc/riscv64-zephyr-elf
     build_targets: [all, flash, report]
-    components: [platform_types, zephyr_adapters, zephyr_led_ws2812]
+    components: [zephyr_adapters, zephyr_led_ws2812]
     configs:
       - id: west
         file: platforms/zephyr/west.yaml

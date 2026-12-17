@@ -1,6 +1,8 @@
 components:
   - name: platform_types
     path: platforms
+    sources:
+    - platform_types.h
     include_directories:
     - path: .
       scope: PUBLIC

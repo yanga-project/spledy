@@ -3,6 +3,10 @@ variants:
   description: The LED blinks and one can change the blinking frequency
   components:
   - rte
+  - rte_types
+  - led_interface
+  - button_interface
+  - platform_types
   - spled
   - light_application
   feature_selection:

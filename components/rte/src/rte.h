@@ -13,6 +13,12 @@
 #define BRIGHTNESS_TASK_PERIOD CONFIG_OS_TASK_PERIOD
 
 /**
+ * @trace Power state
+ * type: impl
+ * id: SWIMPL_RTE-002
+ * implements: SWDD_RTE-002
+ */
+/**
  * @brief Set the current power state.
  *
  * @param state The desired power state.
@@ -27,6 +33,12 @@ void RteSetPowerState(PowerState state);
 PowerState RteGetPowerState(void);
 
 /**
+ * @trace Power key pressed event
+ * type: impl
+ * id: SWIMPL_RTE-001
+ * implements: SWDD_RTE-001
+ */
+/**
  * @brief Get the state of the power key being pressed.
  *
  * @return TRUE if the power key was pressed, FALSE otherwise.
@@ -40,6 +52,12 @@ boolean RteGetPowerKeyPressedEvent(void);
  */
 void RteSetPowerKeyPressedEvent(boolean value);
 
+/**
+ * @trace Light value
+ * type: impl
+ * id: SWIMPL_RTE-003
+ * implements: SWDD_RTE-003
+ */
 /**
  * @brief Sets the value of the RGB light.
  *
@@ -69,6 +87,15 @@ void RteGetLightValue(RGBColor *value);
  */
 boolean RteIsKeyPressed(KeyCodes key);
 
+#if CONFIG_BLINKING || CONFIG_BRIGHTNESS_ADJUSTMENT_MANUAL
+/**
+ * @trace Main knob value
+ * type: impl
+ * id: SWIMPL_RTE-004
+ * implements: SWDD_RTE-004
+ */
+#endif
+
 /**
  * @brief Sets the value of the main knob.
  *
@@ -89,6 +116,15 @@ void RteSetMainKnobValue(percentage_t value);
  * @return The percentage value of the main knob, between 0 and 100 (inclusive).
  */
 percentage_t RteGetMainKnobValue(void);
+
+#ifdef CONFIG_BRIGHTNESS_ADJUSTMENT_ENABLED
+/**
+ * @trace Brightness value
+ * type: impl
+ * id: SWIMPL_RTE-005
+ * implements: SWDD_RTE-005
+ */
+#endif
 
 /**
  * @brief Sets the value of the brightness.
@@ -112,6 +148,15 @@ void RteSetBrightnessValue(brightness_t value);
 brightness_t RteGetBrightnessValue(void);
 
 #ifdef CONFIG_BRIGHTNESS_ADJUSTMENT_PERIOD
+#if CONFIG_COLOR_1_IS_ENABLED
+/**
+ * @trace Brightness adjustment counter
+ * type: impl
+ * id: SWIMPL_RTE-006
+ * implements: SWDD_RTE-006
+ */
+#endif
+
 /**
  * @brief Sets the brightness adjustment counter.
  *
