@@ -51,6 +51,7 @@ if report_config.report_data and report_config.report_data.has_spl_scope:
     exclude_patterns.extend(
         [
             "doc/traceability.md",
+            "doc/integrations.md",
             "doc/variant_tests/**",
             "doc/customer_requirements/**",
             "doc/features/**",
@@ -59,6 +60,9 @@ if report_config.report_data and report_config.report_data.has_spl_scope:
             "doc/software_architecture/**",
         ]
     )
+# The Integrations page is about a variant, and the component report does not list it.
+if report_config.report_data and report_config.report_data.has_component_scope:
+    exclude_patterns.append("doc/integrations.md")
 # A variant aggregated report has its own pages and reads its trace items from the merged file of all builds.
 aggregated_variant = report_config.report_data.variant_name if report_config.report_data and report_config.report_data.has_variant_aggregated_scope else None
 if aggregated_variant:

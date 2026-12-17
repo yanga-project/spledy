@@ -222,7 +222,7 @@ the order in [`spled()`](source:components/spled/src/spled.c#14).
 {# What each platform builds and with which toolchain; the overview of all platforms is in the product line
    documentation. #}
 {% set deployments = {
-    "test": ["the host compiler", "the host", "no product binary: the test executables of the components, the containers and the variant, with their results"],
+    "test": ["the host compiler", "the host", "no product binary: the test executables of the components, the integrations and the variant, with their results"],
     "pc_terminal": ["clang", "a PC terminal (Windows or Linux)", "an executable that reads the keyboard and prints the light"],
     "pc_gui": ["the host compiler", "a PC (Windows, Linux or macOS)", "the variant as a shared library, loaded by the Python GUI and by the variant tests"],
     "arduino_uno_r3": ["avr-gcc", "the Arduino Uno R3", "a firmware image for the board"],

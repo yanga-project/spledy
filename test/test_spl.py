@@ -153,6 +153,15 @@ def test_overview_links_the_commit_and_the_footer_to_the_repository(overview_fil
     assert not re.search(r"github\.com/cuinixam/SPLed\b", html), "The overview still links the old repository"
 
 
+def test_product_line_documentation_has_no_integrations_page(overview_file: Path) -> None:
+    # Arrange
+    doc = overview_file.parent / "spl/reports"
+
+    # Assert
+    assert (doc / "index.html").is_file()
+    assert not (doc / "doc/integrations.html").exists(), "The product line documentation builds the Integrations page of the variant report"
+
+
 def test_product_line_documentation_has_the_platform_pages(overview_file: Path) -> None:
     # Arrange
     doc = overview_file.parent / "spl/reports"

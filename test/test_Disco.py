@@ -23,7 +23,7 @@ VSCODE_LINK = re.compile(r'href="vscode://file/([^"]*):(\d+)"')
 LIGHT_CONTROLLER_PAGES = Path(".yanga/build/variants", VARIANT_NAME, "test/light_controller")
 # The build picks the resolver profile with CheckCIContext; detect CI the same way.
 IS_CI = any(detector.detect() for system in CISystem if (detector := system.get_detector()))
-# The Reports page's link to the variant's Coverage page, as sphinx renders the toctree entry.
+# The Verification Results page's link to the variant's Coverage page, as sphinx renders the toctree entry.
 VARIANT_COVERAGE_PAGE_LINK = re.compile(r'<a\b[^>]*\bhref="\.\./([^"]*/variant_test_coverage\.html)"')
 # The Coverage page's link to the gcovr report of the variant test.
 VARIANT_TEST_COVERAGE_LINK = re.compile(r'<a\b[^>]*\bhref="(?:\.\./)+variant_test_coverage/index\.html"')
@@ -213,7 +213,7 @@ class Test_Disco:
 
         # Act
         suites = ElementTree.parse(junit).getroot()
-        report = (test_platform_build_dir / "reports/doc/reports.html").read_text(encoding="utf-8")
+        report = (test_platform_build_dir / "reports/doc/verification_results.html").read_text(encoding="utf-8")
 
         # Assert
         assert int(suites.get("tests", 0)) > 0, f"No variant test ran in {junit}"
@@ -221,7 +221,7 @@ class Test_Disco:
         # gcovr's nested report gives each covered file its own page next to the index.
         assert any(coverage_page.parent.glob("index.spled.c.*.html")), f"spled.c is missing from {coverage_page.parent}"
         coverage_link = VARIANT_COVERAGE_PAGE_LINK.search(report)
-        assert coverage_link, "The Reports page does not link to the variant's Coverage page"
+        assert coverage_link, "The Verification Results page does not link to the variant's Coverage page"
         variant_coverage = (test_platform_build_dir / "reports" / coverage_link.group(1)).read_text(encoding="utf-8")
         assert VARIANT_TEST_COVERAGE_LINK.search(variant_coverage), "The variant's Coverage page does not link to the variant test coverage"
 
@@ -278,24 +278,35 @@ class Test_Disco:
         assert not any(titles[-1] == "light_application" for titles in tree), "The container light_application is a chapter of the tree"
         assert not any(titles[-1] == "test_integrations_spled" for titles in tree), "The integration test_integrations_spled is a chapter of the tree"
 
-    @pytest.mark.parametrize(
-        ("component", "label", "names"),
-        [
-            ("light_application", "Subcomponents", ["power_signal_processing", "light_controller", "power_button", "main_control_knob"]),
-            ("test_integrations_spled", "Integrates", ["spled", "rte", "brightness_controller", "power_signal_processing", "light_controller", "power_button", "main_control_knob"]),
-        ],
-    )
-    def test_platform_containers_page_lists_the_parts_of(self, test_platform_build_dir: Path, component: str, label: str, names: list[str]):
+    def test_platform_integrations_page_lists_only_the_integration_components(self, test_platform_build_dir: Path):
         # Arrange
-        page = test_platform_build_dir / "reports/doc/containers.html"
+        page = test_platform_build_dir / "reports/doc/integrations.html"
+        names = ["spled", "rte", "brightness_controller", "power_signal_processing", "light_controller", "power_button", "main_control_knob"]
 
         # Act
-        text = TAG.sub(" ", page.read_text(encoding="utf-8"))
-        parts = re.search(rf"\b{component}\W+{label}:([^\n]*)", text)
+        html = page.read_text(encoding="utf-8")
+        parts = re.search(r"\btest_integrations_spled\W+Integrates:([^\n]*)", TAG.sub(" ", html))
 
         # Assert
-        assert parts, f"{component} has no {label} line in {page}"
+        # The components variants/Disco/yanga.yaml selects with `integrates` on the test platform.
+        assert re.findall(r"<h2\b[^>]*>([^<]*)<", html) == ["test_integrations_spled", "test_integrations_power", "test_integrations_light"]
+        assert parts, f"test_integrations_spled has no Integrates line in {page}"
         assert re.findall(r"\w+", parts.group(1)) == names
+        assert "Subcomponents:" not in html
+
+    def test_platform_report_has_no_containers_and_no_reports_page(self, test_platform_build_dir: Path):
+        # Arrange
+        reports = test_platform_build_dir / "reports"
+
+        # Act
+        pages = list(reports.rglob("*.html"))
+        old_names = [page for page in pages if page.name in ("containers.html", "reports.html")]
+        old_headings = [page for page in pages if re.search(r"<h[1-6]\b[^>]*>(Containers|All containers)<", page.read_text(encoding="utf-8"))]
+
+        # Assert
+        assert pages, f"No page in {reports}"
+        assert old_names == []
+        assert old_headings == []
 
     def test_platform_test_results_do_not_show_links_outgoing(self, test_platform_build_dir: Path):
         # Arrange
@@ -339,10 +350,10 @@ class Test_Disco:
             "Software Requirements",
             "Software Architecture",
             "Components",
-            "Containers",
+            "Integrations",
             "Variant Test Specification",
             "Variant Feature Configuration",
-            "Reports",
+            "Verification Results",
             "Build Targets",
         ]
         assert "platforms/" not in contents, "The variant report links a platform page"
@@ -352,8 +363,7 @@ class Test_Disco:
         ("page", "chapter"),
         [
             ("doc/components.html", "light_controller"),
-            ("doc/containers.html", "light_application"),
-            ("doc/containers.html", "test_integrations_spled"),
+            ("doc/integrations.html", "test_integrations_spled"),
         ],
     )
     def test_platform_chapter_links_only_its_own_pages(self, test_platform_build_dir: Path, page: str, chapter: str):
@@ -377,7 +387,7 @@ class Test_Disco:
                 "light_controller",
                 ["Software Detailed Design", "Sources", "Test Results", "Coverage", "Static Analysis"],
             ),
-            ("test_platform_build_dir", "doc/containers.html", "test_integrations_spled", ["Sources", "Test Results", "Coverage"]),
+            ("test_platform_build_dir", "doc/integrations.html", "test_integrations_spled", ["Sources", "Test Results", "Coverage"]),
         ],
     )
     def test_chapter_lists_its_pages_by_kind(self, request: pytest.FixtureRequest, build_dir_fixture: str, page: str, chapter: str, titles: list[str]):
@@ -390,15 +400,15 @@ class Test_Disco:
         # Assert
         assert [TAG.sub("", link) for link in links] == titles
 
-    def test_platform_reports_page_has_the_merged_variant_and_overall_results(self, test_platform_build_dir: Path):
+    def test_platform_verification_results_page_has_the_merged_variant_and_overall_results(self, test_platform_build_dir: Path):
         # Arrange
-        html = (test_platform_build_dir / "reports/doc/reports.html").read_text(encoding="utf-8")
+        html = (test_platform_build_dir / "reports/doc/verification_results.html").read_text(encoding="utf-8")
 
         # Act
         sections = re.findall(r"<h2\b[^>]*>([^<]*)<", html)
 
         # Assert
-        assert sections == ["All components", "All containers", "Variant", "Overall", "Traceability"]
+        assert sections == ["All components", "All Integrations", "Variant", "Overall", "Traceability"]
 
     def test_platform_variant_report_links_its_trace_graph(self, test_platform_build_dir: Path):
         # Arrange
@@ -474,13 +484,35 @@ class Test_Disco:
         assert "VT_DISCO-001" not in findings, "The variant test spec has a finding, for example no result"
         assert all(need in html for need, _ in GAPS_ON_PURPOSE)
 
-    def test_pc_terminal_reports_chapter_has_only_the_traceability_page(self, pc_terminal_build_dir: Path):
+    def test_pc_terminal_verification_results_chapter_has_only_the_traceability_page(self, pc_terminal_build_dir: Path):
         # Arrange
         reports = pc_terminal_build_dir / "reports"
 
         # Act
-        sections = re.findall(r"<h2\b[^>]*>([^<]*)<", (reports / "doc/reports.html").read_text(encoding="utf-8"))
+        sections = re.findall(r"<h2\b[^>]*>([^<]*)<", (reports / "doc/verification_results.html").read_text(encoding="utf-8"))
 
         # Assert
         assert sections == ["Traceability"]
         assert (reports / "doc/traceability.html").is_file()
+
+    def test_pc_terminal_integrations_chapter_says_the_variant_has_none(self, pc_terminal_build_dir: Path):
+        # Arrange
+        reports = pc_terminal_build_dir / "reports"
+
+        # Act
+        index = (reports / "index.html").read_text(encoding="utf-8")
+        chapters = re.findall(r'class="toctree-l1"><a\b[^>]*>([^<]*)</a>', index[index.index('class="toctree-wrapper compound"') :])
+        page = (reports / "doc/integrations.html").read_text(encoding="utf-8")
+
+        # Assert
+        assert "Integrations" in chapters
+        assert "This variant has no integration components on this platform." in TAG.sub("", page)
+        assert re.findall(r"<h2\b[^>]*>([^<]*)<", page) == []
+
+    def test_platform_component_report_has_no_integrations_page(self, test_platform_build_dir: Path):
+        # Arrange
+        reports = test_platform_build_dir / "light_controller/reports"
+
+        # Assert
+        assert (reports / "index.html").is_file()
+        assert not (reports / "doc/integrations.html").exists(), "The component report builds the Integrations page of the variant report"

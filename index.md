@@ -49,14 +49,12 @@
 /doc/software_requirements/index
 /doc/software_architecture/index
 /doc/components
-{% if report_data.files("container") %}
-/doc/containers
-{% endif %}
+/doc/integrations
 /doc/variant_tests/index
 {% for file in report_data.files("variant", "configuration") %}
 {{ file }}
 {% endfor %}
-/doc/reports
+/doc/verification_results
 {% for file in report_data.untagged() %}
 {{ file }}
 {% endfor %}

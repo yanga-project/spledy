@@ -4087,14 +4087,14 @@ dev = ["pytest", "setuptools"]
 
 [[package]]
 name = "yanga"
-version = "2.52.0"
+version = "2.53.0"
 description = "Yet another ninja generator to build C/CPP projects."
 optional = false
 python-versions = "<4.0,>=3.11"
 groups = ["main"]
 files = [
-    {file = "yanga-2.52.0-py3-none-any.whl", hash = "sha256:d4e855bf9c4e5eed4fe2bdacc43b38974f5164cd687408f23b9e9a545bbca600"},
-    {file = "yanga-2.52.0.tar.gz", hash = "sha256:0709396c3a11db346f4680db4eb1ec897d59f87a3e930248ba2abd180ca7e996"},
+    {file = "yanga-2.53.0-py3-none-any.whl", hash = "sha256:38037a7ceedcc150dd8c5d8a3a47cd4c2bafd516b25658a97474e14278008d59"},
+    {file = "yanga-2.53.0.tar.gz", hash = "sha256:ce3f457dbc6c7c6d91c226e2f9d4ef2a3afeaa9130217f3f29ac7e7ac23ff0b5"},
 ]
 
 [package.dependencies]
@@ -4265,4 +4265,4 @@ cffi = ["cffi (>=1.17,<2.0) ; platform_python_implementation != \"PyPy\" and pyt
 [metadata]
 lock-version = "2.1"
 python-versions = "<4.0,>=3.11"
-content-hash = "d224a44bbaccec391f1b38c75ca6f30e4c77c94be0e8d1fe840488c062745bac"
+content-hash = "e5adf01b021d167a01c5824ceaf443730ee3c692dbdda7d678722ec159680142"
