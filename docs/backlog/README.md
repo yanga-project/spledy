@@ -3,14 +3,14 @@
 ## Status Legend
 
 - **In Progress** - someone works on it
-- **Blocked** - waits for an answer from the human
+- **Impeded** - a flag, not a status: waits for the human; also listed under its status
 - **Ready** - agreed and free to start, highest priority first
 
 ## Table of Contents
 
 ### In Progress
 
-### Blocked
+### Impeded
 
 ### Ready
 
